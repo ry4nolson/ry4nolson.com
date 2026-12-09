@@ -11,6 +11,7 @@ export function meta() {
 const facts = [
   { k: "based in", v: "the US" },
   { k: "runs", v: "ry4nolson LLC" },
+  { k: "shipping since", v: "2010" },
   { k: "stack", v: "TypeScript, Swift, a little Rust" },
   { k: "builds with", v: "Claude and Windsurf" },
   { k: "ships to", v: "the web, macOS, sometimes Windows and Linux" },
@@ -35,9 +36,10 @@ export default function About() {
             viewer, a link router, a NAS sync app, and a guitar designer all on the same shelf.
           </p>
           <p>
-            I build with AI, and I'm not shy about it. Claude and Windsurf write a lot of the code. I decide what
-            gets built, how it should feel, what's good enough, and what ships. That's how one person keeps a shelf
-            this full without it all rotting.
+            I've been writing software professionally since 2010, and for most of that I typed every line myself.
+            These days I build with AI and I'm not shy about it. Claude and Windsurf write a lot of the code now.
+            Fifteen-plus years of doing it by hand is how I know what to ask for, what's wrong with what comes back,
+            and what's good enough to ship. That's how one person keeps a shelf this full without it all rotting.
           </p>
           <p>
             Most of what I put out is free and open source. If something I made saves you an afternoon, that's the
