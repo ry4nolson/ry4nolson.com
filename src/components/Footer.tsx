@@ -1,44 +1,37 @@
 import { Link } from "react-router";
-
-const navLinks = [
-  { to: "/", label: "Home" },
-  { to: "/about", label: "About" },
-  { to: "/projects", label: "Projects" },
-];
+import { pageLinks, tagLinks } from "./nav";
 
 export function Footer() {
   const year = new Date().getFullYear();
-
   return (
-    <footer className="border-t border-neutral-200 bg-white text-neutral-600">
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <Link
-              to="/"
-              className="font-bold text-brand-primary transition hover:text-brand-primary-light"
-            >
-              ry4nolson
+    <footer className="mt-24 bg-ink text-cream">
+      <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-10">
+        <p className="wall text-5xl sm:text-7xl">
+          say <span className="text-o">hi.</span>
+        </p>
+        <a
+          href="mailto:hello@ry4nolson.com"
+          className="mt-4 inline-block font-mono text-lg text-o-light underline decoration-2 underline-offset-4 hover:text-o"
+        >
+          hello@ry4nolson.com
+        </a>
+        <nav className="mt-12 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px] text-cream/70" aria-label="Footer navigation">
+          {tagLinks.map((l) => (
+            <Link key={l.tag} to={l.to} className="hover:text-o">
+              {l.label}
             </Link>
-            <p className="mt-1 text-sm text-neutral-500">
-              © {year} Ryan Olson · ry4nolson LLC
-            </p>
-          </div>
-          <nav
-            className="flex flex-wrap gap-x-6 gap-y-1 text-sm"
-            aria-label="Footer navigation"
-          >
-            {navLinks.map(({ to, label }) => (
-              <Link
-                key={to}
-                to={to}
-                className="text-neutral-500 transition hover:text-brand-primary"
-              >
-                {label}
-              </Link>
-            ))}
-          </nav>
-        </div>
+          ))}
+          {pageLinks.map((l) => (
+            <Link key={l.to} to={l.to} className="hover:text-o">
+              {l.label}
+            </Link>
+          ))}
+          <a href="https://github.com/ry4nolson" className="hover:text-o">github</a>
+          <a href="/rss.xml" className="hover:text-o">rss</a>
+        </nav>
+        <p className="mt-10 border-t border-cream/15 pt-6 font-mono text-xs text-cream/50">
+          © {year} Ryan Olson · ry4nolson LLC · built with Claude, steered by me
+        </p>
       </div>
     </footer>
   );

@@ -1,4 +1,4 @@
-# ry4nolson.com
+# ry4n.io
 
 Personal portfolio for **Ryan Olson** (ry4nolson LLC). Built with React 19, React Router v7 (SSR), Tailwind CSS, Vite, and Netlify.
 
@@ -8,14 +8,24 @@ Personal portfolio for **Ryan Olson** (ry4nolson LLC). Built with React 19, Reac
 - **Tailwind CSS** for styling
 - **Vite** with `@react-router/dev/vite`
 - **Netlify** hosting via `@netlify/vite-plugin-react-router`
-- **Markdown** for optional project changelogs in `content/changelogs/*.md` (parsed at build time with gray-matter + marked)
+- **Markdown** for blog posts in `content/posts/*.md` and project changelogs in `content/changelogs/*.md` (bundled at build time with `import.meta.glob`, parsed with gray-matter + marked)
 - **TypeScript** throughout
 
 ## Structure
 
-- **Home** — Intro, highlights, link to Projects
-- **About** — Bio, ry4nolson LLC, what I build, contact
-- **Projects** — List/cards for projects (e.g. [The Annex](https://theannex.app), [Cutover](https://cutoverapp.dev)); each project can optionally have a **Changelog** at `/projects/:slug/changelog`
+- **Home** (`/`): a type-wall sentence where each orange word is a filter (`/?t=guitars`, `/?t=kitchen`, ...), over a mosaic of posts and projects
+- **Tags**: guitars, kitchen, pond, workshop, records, code. Defined in `src/lib/tags.ts`
+- **Posts** (`/blog`, `/blog/:slug`, `/rss.xml`): markdown in `content/posts/`, with optional recipe cards
+- **Code** (`/projects/:slug`, optional `/projects/:slug/changelog`): project data in `src/lib/projects.ts`
+- **About**
+
+## Writing a post
+
+Add `content/posts/<slug>.md`. Frontmatter and options are in `content/posts/README.md`. Drafts only show in `npm run dev`.
+
+## Adding a project
+
+Add an entry to `src/lib/projects.ts`. Set `status: "deprecated"` with a `statusNote` to retire it. For a changelog, add `content/changelogs/<slug>.md`.
 
 ## Run locally
 

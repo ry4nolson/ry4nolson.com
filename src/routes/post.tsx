@@ -1,0 +1,99 @@
+import { absoluteUrl } from "~/lib/site";
+import { data, Link, useLoaderData } from "react-router";
+import type { Route } from "./+types/post";
+import { formatDate } from "~/components/PostList";
+import { getPost } from "~/lib/posts.server";
+import { tagInfo } from "~/lib/tags";
+
+export function loader({ params }: Route.LoaderArgs) {
+  const post = getPost(params.postSlug);
+  if (!post) throw data("Not found", { status: 404 });
+  return { post };
+}
+
+export function meta({ loaderData }: Route.MetaArgs) {
+  if (!loaderData) return [{ title: "Not found · Ryan Olson" }];
+  const { post } = loaderData;
+  return [
+    { title: `${post.title} · Ryan Olson` },
+    { name: "description", content: post.description },
+    { property: "og:title", content: post.title },
+    { property: "og:description", content: post.description },
+    { property: "og:type", content: "article" },
+    ...(post.image ? [{ property: "og:image", content: post.image.startsWith("http") ? post.image : absoluteUrl(post.image) }] : []),
+  ];
+}
+
+export default function PostPage() {
+  const { post } = useLoaderData<typeof loader>();
+  const tag = post.tags[0];
+
+  return (
+    <article className="mx-auto max-w-[1280px] px-5 pt-4 sm:px-10">
+      <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink/60">
+        {tag && (
+          <Link to={`/?t=${tag}`} className={`kicker rounded-sm px-1.5 py-0.5 ${tagInfo(tag).tile}`}>
+            {tag}
+          </Link>
+        )}
+        <time dateTime={post.date}>{formatDate(post.date)}</time>
+        <span>·</span>
+        <span>{post.type === "recipe" ? "recipe" : `${post.readingMinutes} min read`}</span>
+        {post.draft && <span className="text-o-dark">· draft, only visible in dev</span>}
+      </div>
+
+      <h1 className="wall mt-5 max-w-5xl text-6xl sm:text-[88px]">
+        {post.title}
+        <span className="text-o">.</span>
+      </h1>
+
+      {post.image && <img src={post.image} alt="" className="mt-10 max-h-[560px] w-full object-cover" />}
+
+      <div className={`mt-12 grid gap-10 ${post.recipe ? "lg:grid-cols-[340px_1fr]" : ""}`}>
+        {post.recipe && (
+          <aside className="h-fit bg-o p-7 lg:sticky lg:top-6">
+            <p className="kicker text-ink/70">the recipe</p>
+            <dl className="mt-4 grid grid-cols-2 gap-4 font-mono text-sm">
+              {post.recipe.yield && (
+                <div>
+                  <dt className="text-ink/60">makes</dt>
+                  <dd className="font-bold">{post.recipe.yield}</dd>
+                </div>
+              )}
+              {post.recipe.time && (
+                <div>
+                  <dt className="text-ink/60">takes</dt>
+                  <dd className="font-bold">{post.recipe.time}</dd>
+                </div>
+              )}
+            </dl>
+            {post.recipe.ingredients.length > 0 && (
+              <>
+                <p className="kicker mt-6 text-ink/70">you need</p>
+                <ul className="mt-3 space-y-2">
+                  {post.recipe.ingredients.map((ing) => (
+                    <li key={ing} className="border-b border-ink/15 pb-2">
+                      {ing}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )}
+          </aside>
+        )}
+        <div className="prose-site max-w-3xl" dangerouslySetInnerHTML={{ __html: post.html }} />
+      </div>
+
+      <footer className="mt-16 flex flex-wrap gap-3 border-t border-ink/15 pt-8">
+        {tag && (
+          <Link to={`/?t=${tag}`} className="btn">
+            more {tag}
+          </Link>
+        )}
+        <Link to="/blog" className="btn-ghost">
+          all writing
+        </Link>
+      </footer>
+    </article>
+  );
+}

@@ -3,19 +3,61 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  }
   html {
     @apply scroll-smooth;
   }
   body {
-    @apply bg-white text-neutral-800;
+    @apply bg-cream text-ink;
+  }
+  ::selection {
+    @apply bg-o text-cream;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-o ring-offset-2 ring-offset-cream;
   }
 }
 
 @layer components {
-  .prose-brand {
-    @apply prose prose-neutral max-w-none prose-headings:font-semibold prose-headings:text-neutral-800 prose-a:text-brand-primary prose-a:no-underline hover:prose-a:underline;
+  .kicker {
+    @apply font-mono text-[11px] font-bold uppercase tracking-[0.14em];
+  }
+  .wall {
+    /* the big type-wall headline */
+    @apply font-extrabold leading-[0.88] tracking-[-0.04em];
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-full bg-ink px-5 py-2.5 font-mono text-sm font-bold text-cream transition hover:bg-o hover:text-ink;
+  }
+  .btn-o {
+    @apply btn bg-o text-ink hover:bg-ink hover:text-o;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 rounded-full px-5 py-2.5 font-mono text-sm font-bold text-ink ring-1 ring-ink/20 transition hover:ring-ink;
+  }
+  .prose-site {
+    @apply prose prose-lg max-w-none
+      prose-headings:font-extrabold prose-headings:tracking-tight prose-headings:text-ink
+      prose-h2:mt-12 prose-h2:text-3xl prose-h3:text-xl
+      prose-p:leading-8 prose-p:text-ink/85
+      prose-a:font-semibold prose-a:text-o-dark prose-a:decoration-2 prose-a:underline-offset-4 hover:prose-a:text-o
+      prose-strong:text-ink
+      prose-blockquote:border-l-4 prose-blockquote:border-o prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-ink/75
+      prose-code:rounded prose-code:bg-o-pale prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.82em] prose-code:font-normal prose-code:text-ink prose-code:before:content-none prose-code:after:content-none
+      prose-pre:rounded-2xl prose-pre:bg-ink
+      prose-img:rounded-2xl
+      prose-hr:border-ink/15
+      prose-li:marker:text-o;
+  }
+  .prose-site pre code {
+    @apply bg-transparent p-0 text-cream;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
   }
 }
