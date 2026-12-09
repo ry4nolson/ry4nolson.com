@@ -13,7 +13,7 @@ const facts = [
   { k: "runs", v: "ry4nolson LLC" },
   { k: "shipping since", v: "2010" },
   { k: "stack", v: "TypeScript, Swift, a little Rust" },
-  { k: "builds with", v: "Claude and Windsurf" },
+  { k: "builds with", v: "Claude" },
   { k: "ships to", v: "the web, macOS, sometimes Windows and Linux" },
 ];
 
@@ -37,7 +37,7 @@ export default function About() {
           </p>
           <p>
             I've been writing software professionally since 2010, and for most of that I typed every line myself.
-            These days I build with AI and I'm not shy about it. Claude and Windsurf write a lot of the code now.
+            These days I build with AI and I'm not shy about it. Claude writes a lot of the code now.
             Fifteen-plus years of doing it by hand is how I know what to ask for, what's wrong with what comes back,
             and what's good enough to ship. That's how one person keeps a shelf this full without it all rotting.
           </p>
