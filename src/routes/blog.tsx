@@ -8,36 +8,29 @@ export function loader() {
 
 export function meta() {
   return [
-    { title: "Blog · Ryan Olson" },
-    { name: "description", content: "Notes on building software, shipping side projects, and whatever else." },
+    { title: "Writing · Ryan Olson" },
+    { name: "description", content: "Build logs, recipes, pond updates, and notes on software. All of it, newest first." },
   ];
 }
 
 export default function Blog() {
   const { posts } = useLoaderData<typeof loader>();
-
   return (
-    <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 sm:py-20">
-      <p className="kicker">Words, occasionally</p>
-      <h1 className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">Blog</h1>
-      <p className="mt-5 text-lg text-neutral-700">
-        Notes on building things, shipping side projects, and whatever else is rattling around.{" "}
-        <a href="/rss.xml" className="font-semibold text-brand-primary-dark underline decoration-2 underline-offset-4">
-          RSS
-        </a>{" "}
-        if you're into that.
+    <div className="mx-auto max-w-[1280px] px-5 pt-4 sm:px-10">
+      <h1 className="wall text-6xl sm:text-[92px]">
+        everything I've <span className="text-o">written down.</span>
+      </h1>
+      <p className="mt-6 max-w-2xl text-lg text-ink/75">
+        Build logs, recipes, pond updates, notes on software. Newest first.{" "}
+        <a href="/rss.xml" className="font-mono text-sm text-o-dark underline underline-offset-2">rss</a>
       </p>
-
-      {posts.length > 0 ? (
-        <div className="mt-10">
+      <div className="mt-12 border-t border-ink/15">
+        {posts.length > 0 ? (
           <PostList posts={posts} />
-        </div>
-      ) : (
-        <div className="card mt-12 p-8">
-          <p className="font-display text-2xl font-extrabold">Nothing here yet.</p>
-          <p className="mt-2 text-neutral-700">The first post is coming. Probably. Check back.</p>
-        </div>
-      )}
+        ) : (
+          <p className="py-10 text-2xl font-extrabold tracking-tight">Nothing yet. The first post is coming. Probably.</p>
+        )}
+      </div>
     </div>
   );
 }

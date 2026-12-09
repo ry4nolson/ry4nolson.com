@@ -1,7 +1,5 @@
 export type ProjectStatus = "active" | "deprecated";
 
-export type ProjectAccent = "orange" | "lime" | "violet" | "sky" | "pink" | "stone";
-
 export interface ProjectLink {
   label: string;
   href: string;
@@ -22,7 +20,6 @@ export interface Project {
   features: string[];
   platforms: string[];
   tags: string[];
-  accent: ProjectAccent;
   status: ProjectStatus;
   /** shown on deprecated projects */
   statusNote?: string;
@@ -49,7 +46,6 @@ export const projects: Project[] = [
     ],
     platforms: ["macOS", "Windows", "Linux"],
     tags: ["Tauri", "Rust", "PDF", "Open source"],
-    accent: "orange",
     status: "active",
     sticker: "free",
     links: [
@@ -73,7 +69,6 @@ export const projects: Project[] = [
     ],
     platforms: ["macOS 14+"],
     tags: ["macOS", "Swift", "Menu bar", "MIT"],
-    accent: "violet",
     status: "active",
     sticker: "MIT",
     links: [
@@ -97,7 +92,6 @@ export const projects: Project[] = [
     ],
     platforms: ["Web"],
     tags: ["React", "TypeScript", "SVG", "Zustand"],
-    accent: "sky",
     status: "active",
     sticker: "wip",
     links: [{ label: "GitHub", href: "https://github.com/ry4nolson/guitar-generator" }],
@@ -117,7 +111,6 @@ export const projects: Project[] = [
     ],
     platforms: ["macOS"],
     tags: ["macOS", "Swift", "NAS", "Open source"],
-    accent: "lime",
     status: "active",
     sticker: "GPL",
     links: [
@@ -148,7 +141,6 @@ export const projects: Project[] = [
     ],
     platforms: ["Web"],
     tags: ["React", "Migration", "QA"],
-    accent: "stone",
     status: "deprecated",
     statusNote:
       "Cutover is retired. It's not getting updates and the hosted version may go away. Leaving it here for the record.",
@@ -163,15 +155,3 @@ export function getProject(slug: string): Project | undefined {
 export const activeProjects = projects.filter((p) => p.status === "active");
 export const deprecatedProjects = projects.filter((p) => p.status === "deprecated");
 
-/** static class strings so tailwind can see them */
-export const accentClasses: Record<
-  ProjectAccent,
-  { bg: string; soft: string; text: string; ring: string }
-> = {
-  orange: { bg: "bg-brand-primary", soft: "bg-orange-100", text: "text-brand-primary-dark", ring: "ring-brand-primary" },
-  lime: { bg: "bg-lime-400", soft: "bg-lime-100", text: "text-lime-800", ring: "ring-lime-400" },
-  violet: { bg: "bg-violet-500", soft: "bg-violet-100", text: "text-violet-800", ring: "ring-violet-500" },
-  sky: { bg: "bg-sky-400", soft: "bg-sky-100", text: "text-sky-800", ring: "ring-sky-400" },
-  pink: { bg: "bg-pink-400", soft: "bg-pink-100", text: "text-pink-800", ring: "ring-pink-400" },
-  stone: { bg: "bg-stone-400", soft: "bg-stone-200", text: "text-stone-700", ring: "ring-stone-400" },
-};

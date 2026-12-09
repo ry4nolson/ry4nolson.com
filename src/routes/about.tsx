@@ -1,58 +1,50 @@
 import { Link } from "react-router";
-import { accentClasses, activeProjects } from "~/lib/projects";
+import { tagLinks } from "~/components/nav";
 
 export function meta() {
   return [
     { title: "About · Ryan Olson" },
-    { name: "description", content: "Who I am, what I build, and how to say hi." },
+    { name: "description", content: "Who I am, what I make, and how to say hi." },
   ];
 }
 
 const facts = [
-  { k: "based in", v: "the US" },
   { k: "runs", v: "ry4nolson LLC" },
-  { k: "shipping since", v: "2010" },
-  { k: "stack", v: "TypeScript, Swift, a little Rust" },
+  { k: "writing software since", v: "2010" },
   { k: "builds with", v: "Claude" },
-  { k: "ships to", v: "the web, macOS, sometimes Windows and Linux" },
+  { k: "favorite color", v: "you can probably guess" },
 ];
 
 export default function About() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
-      <p className="kicker">Hi</p>
-      <h1 className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
-        I'm Ryan. I make <span className="squiggle">things</span>.
+    <div className="mx-auto max-w-[1280px] px-5 pt-4 sm:px-10">
+      <h1 className="wall text-6xl sm:text-[92px]">
+        hi, I'm ryan. I have <span className="text-o">too many hobbies.</span>
       </h1>
 
-      <div className="mt-12 grid gap-12 md:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-6 text-lg leading-8 text-neutral-800">
+      <div className="mt-14 grid gap-12 md:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-6 text-xl leading-relaxed text-ink/85">
           <p>
-            I build software and run <strong>ry4nolson LLC</strong> so I can keep doing it. Some of it is client work.
-            A lot of it is me getting annoyed at a tool and writing a smaller, faster one.
+            I build guitars, bake bread, keep goldfish in a stock tank, 3D print and laser cut whatever the week calls
+            for, spin records, and write software. This site is all of it, in no particular order.
           </p>
           <p>
-            I'd rather ship something useful than polish the perfect thing forever. That's how you end up with a PDF
-            viewer, a link router, a NAS sync app, and a guitar designer all on the same shelf.
+            I've been writing software professionally since 2010, and for most of that I typed every line myself. These
+            days I build with AI and I'm not shy about it. Claude writes a lot of the code now. Fifteen-plus years of
+            doing it by hand is how I know what to ask for, what's wrong with what comes back, and what's good enough to
+            ship.
           </p>
           <p>
-            I've been writing software professionally since 2010, and for most of that I typed every line myself.
-            These days I build with AI and I'm not shy about it. Claude writes a lot of the code now.
-            Fifteen-plus years of doing it by hand is how I know what to ask for, what's wrong with what comes back,
-            and what's good enough to ship. That's how one person keeps a shelf this full without it all rotting.
-          </p>
-          <p>
-            Most of what I put out is free and open source. If something I made saves you an afternoon, that's the
-            whole point.
+            The software runs under <strong>ry4nolson LLC</strong>. Most of it is free and open source.
           </p>
         </div>
 
-        <aside className="card h-fit p-6">
-          <dl className="space-y-4">
+        <aside className="h-fit bg-ink p-7 text-cream">
+          <dl className="space-y-5">
             {facts.map(({ k, v }) => (
               <div key={k}>
-                <dt className="kicker">{k}</dt>
-                <dd className="mt-1 font-display text-lg font-bold">{v}</dd>
+                <dt className="kicker text-o">{k}</dt>
+                <dd className="mt-1 text-xl font-extrabold tracking-tight">{v}</dd>
               </div>
             ))}
           </dl>
@@ -60,30 +52,14 @@ export default function About() {
       </div>
 
       <section className="mt-20">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight">What I'm working on</h2>
-        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
-          {activeProjects.map((p) => (
-            <li key={p.slug}>
-              <Link to={`/projects/${p.slug}`} className="card card-hover flex items-start gap-4 p-4">
-                <span className={`mt-1.5 h-4 w-4 shrink-0 rounded-full border-2 border-ink ${accentClasses[p.accent].bg}`} aria-hidden />
-                <span>
-                  <span className="font-display text-lg font-extrabold">{p.title}</span>
-                  <span className="block text-neutral-700">{p.tagline}</span>
-                </span>
-              </Link>
-            </li>
+        <p className="kicker text-o-dark">the shelves</p>
+        <div className="mt-4 flex flex-wrap gap-x-8 gap-y-1">
+          {tagLinks.map((l) => (
+            <Link key={l.tag} to={l.to} className="wall text-5xl text-o transition hover:text-ink sm:text-6xl">
+              {l.label}
+            </Link>
           ))}
-        </ul>
-      </section>
-
-      <section className="card mt-20 bg-brand-primary p-8 text-white sm:p-10">
-        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Say hi</h2>
-        <p className="mt-3 max-w-xl text-lg text-white/90">
-          Work, collabs, bug reports, or just to tell me my PDF viewer is good. I usually reply within a few days.
-        </p>
-        <a href="mailto:hello@ry4nolson.com" className="btn mt-6 bg-white text-ink">
-          hello@ry4nolson.com
-        </a>
+        </div>
       </section>
     </div>
   );

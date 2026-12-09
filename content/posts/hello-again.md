@@ -2,7 +2,7 @@
 title: Hello again
 date: 2026-12-09
 description: The blog is back. Here's what's going to be on it.
-tags: [meta]
+tags: [code]
 draft: true
 ---
 

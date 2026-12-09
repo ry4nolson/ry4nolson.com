@@ -1,39 +1,35 @@
 import { Link } from "react-router";
-import { navLinks } from "./nav";
+import { pageLinks, tagLinks } from "./nav";
 
 export function Footer() {
   const year = new Date().getFullYear();
-
   return (
-    <footer className="mt-24 border-t-2 border-ink bg-ink text-paper">
-      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
-        <div className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <p className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
-              Got a thing that needs building?
-            </p>
-            <a
-              href="mailto:hello@ry4nolson.com"
-              className="mt-3 inline-block font-mono text-lg text-brand-primary-light underline decoration-2 underline-offset-4 hover:text-white"
-            >
-              hello@ry4nolson.com
-            </a>
-          </div>
-          <nav className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm" aria-label="Footer navigation">
-            {navLinks.map(({ to, label }) => (
-              <Link key={to} to={to} className="text-paper/70 transition hover:text-white">
-                {label}
-              </Link>
-            ))}
-            <a href="https://github.com/ry4nolson" className="text-paper/70 transition hover:text-white">
-              GitHub
-            </a>
-            <a href="/rss.xml" className="text-paper/70 transition hover:text-white">
-              RSS
-            </a>
-          </nav>
-        </div>
-        <p className="mt-12 border-t border-paper/15 pt-6 font-mono text-xs text-paper/50">
+    <footer className="mt-24 bg-ink text-cream">
+      <div className="mx-auto max-w-[1280px] px-5 py-14 sm:px-10">
+        <p className="wall text-5xl sm:text-7xl">
+          say <span className="text-o">hi.</span>
+        </p>
+        <a
+          href="mailto:hello@ry4nolson.com"
+          className="mt-4 inline-block font-mono text-lg text-o-light underline decoration-2 underline-offset-4 hover:text-o"
+        >
+          hello@ry4nolson.com
+        </a>
+        <nav className="mt-12 flex flex-wrap gap-x-6 gap-y-2 font-mono text-[13px] text-cream/70" aria-label="Footer navigation">
+          {tagLinks.map((l) => (
+            <Link key={l.tag} to={l.to} className="hover:text-o">
+              {l.label}
+            </Link>
+          ))}
+          {pageLinks.map((l) => (
+            <Link key={l.to} to={l.to} className="hover:text-o">
+              {l.label}
+            </Link>
+          ))}
+          <a href="https://github.com/ry4nolson" className="hover:text-o">github</a>
+          <a href="/rss.xml" className="hover:text-o">rss</a>
+        </nav>
+        <p className="mt-10 border-t border-cream/15 pt-6 font-mono text-xs text-cream/50">
           © {year} Ryan Olson · ry4nolson LLC · built with Claude, steered by me
         </p>
       </div>

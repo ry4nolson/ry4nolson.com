@@ -6,18 +6,30 @@ const files = import.meta.glob(
   { query: "?raw", import: "default", eager: true }
 ) as Record<string, string>;
 
+export type PostType = "post" | "recipe" | "log";
+
+export interface Recipe {
+  yield?: string;
+  time?: string;
+  ingredients: string[];
+}
+
 export interface PostMeta {
   slug: string;
   title: string;
   date: string; // YYYY-MM-DD
   description: string;
   tags: string[];
+  type: PostType;
+  image?: string;
+  featured: boolean;
   draft: boolean;
   readingMinutes: number;
 }
 
 export interface Post extends PostMeta {
   html: string;
+  recipe?: Recipe;
 }
 
 function toDateString(value: unknown): string {
@@ -33,7 +45,13 @@ function firstParagraph(markdown: string): string {
     .find((p) => p && !p.startsWith("#") && !p.startsWith("```") && !p.startsWith("!["));
   if (!para) return "";
   const plain = para.replace(/[*_`>#\[\]]/g, "").replace(/\((https?:[^)]+)\)/g, "");
-  return plain.length > 180 ? `${plain.slice(0, 177).trimEnd()}...` : plain;
+  return plain.length > 160 ? `${plain.slice(0, 157).trimEnd()}...` : plain;
+}
+
+function toStringList(value: unknown): string[] {
+  if (Array.isArray(value)) return value.map(String);
+  if (typeof value === "string") return value.split(",").map((s) => s.trim()).filter(Boolean);
+  return [];
 }
 
 const allPosts: Post[] = Object.entries(files)
@@ -41,15 +59,28 @@ const allPosts: Post[] = Object.entries(files)
     const { data, content } = parseMarkdownFile(raw);
     const slug = (data.slug as string | undefined) ?? slugFromPath(filePath);
     const words = content.split(/\s+/).filter(Boolean).length;
+    const type: PostType = data.type === "recipe" || data.type === "log" ? data.type : "post";
+    const tags = toStringList(data.tags ?? data.tag);
     return {
       slug,
       title: (data.title as string | undefined) ?? slug,
       date: toDateString(data.date),
       description: (data.description as string | undefined) ?? firstParagraph(content),
-      tags: Array.isArray(data.tags) ? (data.tags as string[]) : [],
+      tags: tags.length ? tags : type === "recipe" ? ["kitchen"] : [],
+      type,
+      image: data.image as string | undefined,
+      featured: data.featured === true,
       draft: data.draft === true,
       readingMinutes: Math.max(1, Math.round(words / 230)),
       html: renderMarkdown(content),
+      recipe:
+        type === "recipe"
+          ? {
+              yield: data.yield as string | undefined,
+              time: data.time as string | undefined,
+              ingredients: toStringList(data.ingredients),
+            }
+          : undefined,
     };
   })
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
@@ -59,8 +90,11 @@ function visible(post: Post): boolean {
   return import.meta.env.DEV || !post.draft;
 }
 
-export function listPosts(): PostMeta[] {
-  return allPosts.filter(visible).map(({ html: _html, ...meta }) => meta);
+export function listPosts(tag?: string): PostMeta[] {
+  return allPosts
+    .filter(visible)
+    .filter((p) => !tag || p.tags.includes(tag))
+    .map(({ html: _html, recipe: _recipe, ...meta }) => meta);
 }
 
 export function getPost(slug: string): Post | null {

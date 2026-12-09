@@ -13,18 +13,19 @@ Personal portfolio for **Ryan Olson** (ry4nolson LLC). Built with React 19, Reac
 
 ## Structure
 
-- **Home**: hero, project grid, latest posts
-- **Projects** (`/projects`): active projects plus a retired shelf. Each one has a page at `/projects/:slug` and an optional changelog at `/projects/:slug/changelog`
-- **Blog** (`/blog`, `/blog/:slug`, `/rss.xml`)
+- **Home** (`/`): a type-wall sentence where each orange word is a filter (`/?t=guitars`, `/?t=kitchen`, ...), over a mosaic of posts and projects
+- **Tags**: guitars, kitchen, pond, workshop, records, code. Defined in `src/lib/tags.ts`
+- **Posts** (`/blog`, `/blog/:slug`, `/rss.xml`): markdown in `content/posts/`, with optional recipe cards
+- **Code** (`/projects/:slug`, optional `/projects/:slug/changelog`): project data in `src/lib/projects.ts`
 - **About**
-
-## Adding a project
-
-Add an entry to `src/lib/projects.ts`. Set `status: "deprecated"` with a `statusNote` to move it to the retired shelf. For a changelog, add `content/changelogs/<slug>.md`.
 
 ## Writing a post
 
-Add `content/posts/<slug>.md` with frontmatter (`title`, `date`, optional `description`, `tags`, `draft`). See `content/posts/README.md`. Drafts only show in `npm run dev`.
+Add `content/posts/<slug>.md`. Frontmatter and options are in `content/posts/README.md`. Drafts only show in `npm run dev`.
+
+## Adding a project
+
+Add an entry to `src/lib/projects.ts`. Set `status: "deprecated"` with a `statusNote` to retire it. For a changelog, add `content/changelogs/<slug>.md`.
 
 ## Run locally
 

@@ -1,112 +1,132 @@
+import { Fragment } from "react";
 import { Link, useLoaderData } from "react-router";
-import { ProjectCard } from "~/components/ProjectCard";
-import { PostList } from "~/components/PostList";
-import { activeProjects } from "~/lib/projects";
+import type { Route } from "./+types/home";
+import { Mosaic, type MosaicItem } from "~/components/Mosaic";
+import { formatDate } from "~/components/PostList";
 import { listPosts } from "~/lib/posts.server";
+import { activeProjects } from "~/lib/projects";
+import { isTag, tagInfo } from "~/lib/tags";
 
-export function loader() {
-  return { posts: listPosts().slice(0, 3) };
+export function loader({ request }: Route.LoaderArgs) {
+  const t = new URL(request.url).searchParams.get("t");
+  const tag = isTag(t) ? t : null;
+  return { tag, posts: listPosts(tag ?? undefined) };
 }
 
-export function meta() {
+export function meta({ loaderData }: Route.MetaArgs) {
+  const tag = loaderData?.tag;
   return [
-    { title: "Ryan Olson · ry4nolson" },
+    { title: tag ? `${tag} · Ryan Olson` : "Ryan Olson · ry4nolson" },
     {
       name: "description",
-      content: "Ryan Olson builds small, sharp software. Mac apps, web tools, and the occasional guitar.",
+      content:
+        "Ryan Olson builds guitars, bakes bread, keeps goldfish, prints things, lasers stuff, spins records, and writes software.",
     },
   ];
 }
 
-const things = [
-  "menu bar apps",
-  "pdf viewers",
-  "guitar CAD",
-  "link routers",
-  "NAS sync",
-  "web apps",
-  "side projects",
-  "things that work",
+// the sentence. tagged chunks are filters.
+const SENTENCE: ({ text: string; tag?: string; style?: "outline" | "box" } | string)[] = [
+  "ryan builds ",
+  { text: "guitars,", tag: "guitars" },
+  " bakes ",
+  { text: "bread,", tag: "kitchen" },
+  " keeps ",
+  { text: "goldfish,", tag: "pond" },
+  " prints things, ",
+  { text: "lasers stuff,", tag: "workshop", style: "outline" },
+  " spins ",
+  { text: "records", tag: "records" },
+  " & writes ",
+  { text: "software.", tag: "code", style: "box" },
 ];
 
+function Word({ text, tag, style, active }: { text: string; tag: string; style?: "outline" | "box"; active: string | null }) {
+  const on = active === tag;
+  const dim = active && !on;
+  let cls = "text-o";
+  if (style === "outline") cls = "text-transparent [-webkit-text-stroke:2px_#f26a1b]";
+  if (style === "box") cls = "bg-o px-[0.12em] text-cream";
+  if (on) cls = "bg-ink px-[0.12em] text-o";
+  return (
+    <Link
+      to={on ? "/" : `/?t=${tag}`}
+      preventScrollReset
+      className={`${cls} transition duration-200 hover:underline hover:decoration-[6px] hover:underline-offset-[10px] ${
+        dim ? "opacity-35 hover:opacity-100" : ""
+      } ${style === "outline" && on ? "[-webkit-text-stroke:0]" : ""}`}
+      aria-current={on ? "true" : undefined}
+      title={on ? "show everything" : `show only ${tag}`}
+    >
+      {text}
+    </Link>
+  );
+}
+
 export default function Home() {
-  const { posts } = useLoaderData<typeof loader>();
+  const { tag, posts } = useLoaderData<typeof loader>();
+
+  const postItems: MosaicItem[] = posts.map((p) => ({
+    key: `post-${p.slug}`,
+    href: `/blog/${p.slug}`,
+    tag: p.tags[0] ?? "code",
+    kicker: `${p.tags[0] ?? "post"} · ${p.type === "recipe" ? "recipe" : formatDate(p.date).replace(/, \d{4}$/, "")}${p.draft ? " · draft" : ""}`,
+    title: p.title,
+    blurb: p.description,
+    image: p.image,
+  }));
+
+  const projectItems: MosaicItem[] =
+    !tag || tag === "code"
+      ? activeProjects.map((p) => ({
+          key: `project-${p.slug}`,
+          href: `/projects/${p.slug}`,
+          tag: "code",
+          kicker: `code · ${p.platforms.length > 2 ? "everywhere" : p.platforms.join(" / ").toLowerCase()}`,
+          title: p.title,
+          blurb: p.tagline,
+        }))
+      : [];
+
+  // weave projects in between posts so code doesn't hog the top
+  const items: MosaicItem[] = [];
+  const maxLen = Math.max(postItems.length, projectItems.length);
+  for (let i = 0; i < maxLen; i++) {
+    if (postItems[i]) items.push(postItems[i]);
+    if (projectItems[i]) items.push(projectItems[i]);
+  }
 
   return (
     <>
-      <section className="mx-auto max-w-5xl px-4 pb-16 pt-16 sm:px-6 sm:pt-24">
-        <p className="kicker animate-rise-in">Ryan Olson · ry4nolson LLC</p>
-        <h1 className="mt-5 animate-rise-in font-display text-5xl font-extrabold leading-[0.95] tracking-tight [animation-delay:80ms] sm:text-7xl md:text-8xl">
-          I build small,{" "}
-          <span className="relative inline-block">
-            <span className="relative z-10">sharp</span>
-            <span className="absolute inset-x-[-4px] bottom-1 z-0 h-4 -rotate-1 bg-brand-primary/80 sm:h-6" aria-hidden />
-          </span>{" "}
-          software.
+      <section className="mx-auto max-w-[1280px] px-5 pb-10 pt-4 sm:px-10">
+        <h1 className="wall text-[52px] sm:text-[76px] lg:text-[92px]">
+          {SENTENCE.map((part, i) =>
+            typeof part === "string" ? (
+              <Fragment key={i}>{part}</Fragment>
+            ) : (
+              <Word key={i} text={part.text} tag={part.tag!} style={part.style} active={tag} />
+            )
+          )}{" "}
+          <span className="align-top text-[22px] font-medium tracking-tight sm:text-[34px]">
+            since 2010, with claude now.
+          </span>
         </h1>
-        <p className="mt-8 max-w-2xl animate-rise-in text-xl leading-relaxed text-neutral-700 [animation-delay:160ms]">
-          Mac apps, web tools, and the odd thing nobody asked for but I wanted anyway. Most of it is free.
-          Some of it is even finished.
-        </p>
-        <div className="mt-10 flex animate-rise-in flex-wrap gap-4 [animation-delay:240ms]">
-          <Link to="/projects" className="btn-primary">
-            See the stuff →
-          </Link>
-          <Link to="/blog" className="btn-plain">
-            Read the blog
-          </Link>
-        </div>
-      </section>
-
-      <div className="overflow-hidden border-y-2 border-ink bg-brand-primary py-3 text-white" aria-hidden>
-        <div className="flex w-max animate-marquee gap-8 whitespace-nowrap font-display text-2xl font-extrabold uppercase tracking-tight">
-          {[...things, ...things].map((t, i) => (
-            <span key={i} className="flex items-center gap-8">
-              {t}
-              <span className="text-ink">✺</span>
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <section className="mx-auto max-w-5xl px-4 pt-20 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="kicker">Currently shipping</p>
-            <h2 className="mt-2 font-display text-4xl font-extrabold tracking-tight">Projects</h2>
-          </div>
-          <Link to="/projects" className="font-display text-sm font-bold text-brand-primary-dark hover:underline">
-            All of them →
-          </Link>
-        </div>
-        <div className="mt-8 grid gap-6 sm:grid-cols-2">
-          {activeProjects.map((project, i) => (
-            <ProjectCard key={project.slug} project={project} index={i} />
-          ))}
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-5xl px-4 pt-20 sm:px-6">
-        <div className="flex items-end justify-between gap-4">
-          <div>
-            <p className="kicker">Words</p>
-            <h2 className="mt-2 font-display text-4xl font-extrabold tracking-tight">From the blog</h2>
-          </div>
-          {posts.length > 0 && (
-            <Link to="/blog" className="font-display text-sm font-bold text-brand-primary-dark hover:underline">
-              Everything →
-            </Link>
+        <p className="mt-8 font-mono text-xs text-ink/60">
+          {tag ? (
+            <>
+              showing <span className="text-o-dark">{tagInfo(tag).label}</span> ·{" "}
+              <Link to="/" preventScrollReset className="underline underline-offset-2 hover:text-o">
+                show everything
+              </Link>
+            </>
+          ) : (
+            <>↑ the orange words are filters. click one.</>
           )}
-        </div>
-        {posts.length > 0 ? (
-          <div className="card mt-8 px-6">
-            <PostList posts={posts} />
-          </div>
-        ) : (
-          <div className="card mt-8 p-8 text-neutral-700">
-            Nothing yet. I'm told blogs work better when you write in them.
-          </div>
-        )}
+        </p>
+      </section>
+
+      <section className="mx-auto max-w-[1280px] sm:px-10" aria-label={tag ? `${tag} posts` : "everything"}>
+        <Mosaic items={items} emptyLabel={tag ? `Nothing on the ${tag} shelf yet. Soon.` : undefined} />
       </section>
     </>
   );

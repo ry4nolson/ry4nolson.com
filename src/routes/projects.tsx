@@ -1,42 +1,43 @@
-import { ProjectCard } from "~/components/ProjectCard";
+import { Link } from "react-router";
 import { activeProjects, deprecatedProjects } from "~/lib/projects";
 
 export function meta() {
   return [
-    { title: "Projects · Ryan Olson" },
-    {
-      name: "description",
-      content: "Things I've built: Clumsy, knURLink, Guitloft, The Annex, and a couple I've retired.",
-    },
+    { title: "Code · Ryan Olson" },
+    { name: "description", content: "Software I've built: Clumsy, knURLink, Guitloft, The Annex, and one I've retired." },
   ];
 }
 
 export default function Projects() {
   return (
-    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
-      <p className="kicker">The shelf</p>
-      <h1 className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">Projects</h1>
-      <p className="mt-5 max-w-2xl text-lg text-neutral-700">
-        Stuff I've shipped, stuff I'm still poking at, and one thing I've put out to pasture.
+    <div className="mx-auto max-w-[1280px] px-5 pt-4 sm:px-10">
+      <h1 className="wall text-6xl sm:text-[92px]">
+        the <span className="text-o">code</span> shelf.
+      </h1>
+      <p className="mt-6 max-w-2xl text-lg text-ink/75">
+        Apps and tools I've shipped. Mostly free, mostly open source, mostly for the Mac.
       </p>
 
-      <div className="mt-12 grid gap-6 sm:grid-cols-2">
-        {activeProjects.map((project, i) => (
-          <ProjectCard key={project.slug} project={project} index={i} />
-        ))}
-      </div>
-
-      {deprecatedProjects.length > 0 && (
-        <section className="mt-20">
-          <h2 className="font-display text-2xl font-extrabold tracking-tight">The retired shelf</h2>
-          <p className="mt-2 text-neutral-600">No longer maintained. Kept around so the links don't rot.</p>
-          <div className="mt-6 grid gap-6 sm:grid-cols-2">
-            {deprecatedProjects.map((project, i) => (
-              <ProjectCard key={project.slug} project={project} index={i} />
-            ))}
-          </div>
-        </section>
-      )}
+      <ul className="mt-12 border-t border-ink/15">
+        {[...activeProjects, ...deprecatedProjects].map((p) => {
+          const dead = p.status === "deprecated";
+          return (
+            <li key={p.slug} className="border-b border-ink/15">
+              <Link to={`/projects/${p.slug}`} className="group grid gap-2 py-6 sm:grid-cols-[1fr_1.4fr_auto] sm:items-baseline sm:gap-8">
+                <span
+                  className={`text-4xl font-extrabold tracking-tight transition group-hover:text-o sm:text-5xl ${
+                    dead ? "text-ink/40 line-through decoration-2" : ""
+                  }`}
+                >
+                  {p.title}
+                </span>
+                <span className={dead ? "text-ink/50" : "text-ink/80"}>{p.tagline}</span>
+                <span className="kicker text-o-dark">{dead ? "retired" : p.platforms.join(" / ")}</span>
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
     </div>
   );
 }

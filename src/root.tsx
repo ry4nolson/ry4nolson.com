@@ -20,7 +20,7 @@ export function links() {
     { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
     {
       rel: "stylesheet",
-      href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap",
+      href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Space+Mono:wght@400;700&display=swap",
     },
   ];
 }
@@ -31,7 +31,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-        <meta name="theme-color" content="#fbf6ee" />
+        <meta name="theme-color" content="#fff4ea" />
         <Meta />
         <Links />
       </head>
@@ -64,18 +64,24 @@ export function ErrorBoundary() {
     <>
       <Header />
       <main className="flex-1">
-        <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
-          <p className="kicker">{is404 ? "404" : "error"}</p>
-          <h1 className="mt-4 font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-            {is404 ? "Nothing here." : "Well, that broke."}
+        <div className="mx-auto max-w-[1280px] px-5 py-20 sm:px-10">
+          <p className="kicker text-o-dark">{is404 ? "404" : "error"}</p>
+          <h1 className="wall mt-4 text-7xl sm:text-[120px]">
+            {is404 ? (
+              <>
+                nothing on <span className="text-o">this shelf.</span>
+              </>
+            ) : (
+              <>
+                well, that <span className="text-o">broke.</span>
+              </>
+            )}
           </h1>
-          <p className="mt-6 text-lg text-neutral-700">
-            {is404
-              ? "Either you typed it wrong or I moved it. Probably me."
-              : "Something went sideways on my end. Try again in a sec."}
+          <p className="mt-6 max-w-xl text-lg text-ink/75">
+            {is404 ? "Either you typed it wrong or I moved it. Probably me." : "Something went sideways on my end. Try again in a sec."}
           </p>
-          <Link to="/" className="btn-primary mt-10">
-            Take me home
+          <Link to="/" className="btn mt-10">
+            back to everything
           </Link>
         </div>
       </main>

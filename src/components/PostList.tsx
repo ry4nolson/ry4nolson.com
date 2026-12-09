@@ -1,45 +1,56 @@
 import { Link } from "react-router";
+import { tagInfo } from "~/lib/tags";
 
 export interface PostListItem {
   slug: string;
   title: string;
   date: string;
   description: string;
+  tags: string[];
+  type: string;
   draft: boolean;
+  featured: boolean;
   readingMinutes: number;
 }
 
 export function formatDate(date: string): string {
-  // date is YYYY-MM-DD; build it in UTC so it doesn't drift a day
   const [y, m, d] = date.split("-").map(Number);
-  return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1)).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
+  return new Date(Date.UTC(y, (m ?? 1) - 1, d ?? 1))
+    .toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" })
+    .toLowerCase();
 }
 
+/** the dense index: bigger things get bigger type */
 export function PostList({ posts }: { posts: PostListItem[] }) {
   return (
-    <ul className="divide-y-2 divide-ink/10">
-      {posts.map((post) => (
-        <li key={post.slug}>
-          <Link to={`/blog/${post.slug}`} className="group grid gap-1 py-6 sm:grid-cols-[9rem_1fr] sm:gap-6">
-            <span className="font-mono text-sm text-neutral-500">
-              <time dateTime={post.date}>{formatDate(post.date)}</time>
-            </span>
-            <span>
-              <span className="font-display text-2xl font-extrabold tracking-tight decoration-brand-primary decoration-wavy decoration-2 underline-offset-[6px] group-hover:underline">
-                {post.title}
+    <ul>
+      {posts.map((post) => {
+        const tag = post.tags[0];
+        return (
+          <li key={post.slug} className="border-b border-ink/15">
+            <Link
+              to={`/blog/${post.slug}`}
+              className="group grid gap-x-6 gap-y-1 py-4 sm:grid-cols-[110px_110px_1fr_auto] sm:items-baseline"
+            >
+              <span className="font-mono text-xs text-ink/50">{formatDate(post.date)}</span>
+              <span>
+                {tag && <span className={`kicker rounded-sm px-1.5 py-0.5 ${tagInfo(tag).tile}`}>{tag}</span>}
               </span>
-              {post.draft && <span className="chip ml-2 align-middle !bg-yellow-200">draft</span>}
-              {post.description && <span className="mt-1 block text-neutral-700">{post.description}</span>}
-              <span className="mt-2 block font-mono text-xs text-neutral-500">{post.readingMinutes} min read</span>
-            </span>
-          </Link>
-        </li>
-      ))}
+              <span
+                className={`font-extrabold tracking-tight transition group-hover:text-o ${
+                  post.featured ? "text-3xl sm:text-4xl" : "text-xl sm:text-2xl"
+                }`}
+              >
+                {post.title}
+                {post.draft && <span className="kicker ml-2 align-middle text-o-dark">draft</span>}
+              </span>
+              <span className="font-mono text-xs text-ink/50 sm:text-right">
+                {post.type === "recipe" ? "recipe" : post.type === "log" ? "log" : `${post.readingMinutes} min`}
+              </span>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

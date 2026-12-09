@@ -1,71 +1,69 @@
 import { useState } from "react";
-import { Link, NavLink } from "react-router";
-import { navLinks } from "./nav";
-
-export function Logo() {
-  return (
-    <Link to="/" className="group inline-flex items-center gap-2 font-display text-lg font-extrabold tracking-tight">
-      <span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-ink bg-brand-primary text-sm text-white shadow-hard-sm transition group-hover:-rotate-6">
-        r4
-      </span>
-      <span>
-        ry4nolson
-        <span className="ml-0.5 inline-block w-2 animate-blink text-brand-primary">_</span>
-      </span>
-    </Link>
-  );
-}
+import { Link, NavLink, useLocation, useSearchParams } from "react-router";
+import { pageLinks, tagLinks } from "./nav";
 
 export function Header() {
-  const [mobileOpen, setMobileOpen] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [params] = useSearchParams();
+  const { pathname } = useLocation();
+  const activeTag = pathname === "/" ? params.get("t") : null;
 
-  const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-lg border-2 px-3 py-1.5 font-display text-sm font-bold transition ${
-      isActive
-        ? "border-ink bg-ink text-paper"
-        : "border-transparent text-ink hover:border-ink hover:bg-white"
-    }`;
+  const tagClass = (tag: string) =>
+    `transition hover:text-o ${activeTag === tag ? "text-o underline decoration-2 underline-offset-4" : ""}`;
+  const pageClass = ({ isActive }: { isActive: boolean }) =>
+    `transition hover:text-o ${isActive ? "text-o underline decoration-2 underline-offset-4" : ""}`;
 
   return (
-    <header className="sticky top-0 z-50 border-b-2 border-ink bg-paper/90 backdrop-blur">
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6">
-        <Logo />
+    <header className="relative z-50">
+      <div className="mx-auto flex max-w-[1280px] items-center justify-between px-5 py-5 sm:px-10">
+        <Link to="/" className="text-xl font-extrabold tracking-tight transition hover:text-o">
+          ry4nolson
+        </Link>
 
-        <nav className="hidden items-center gap-1 sm:flex" aria-label="Main navigation">
-          {navLinks.map(({ to, label }) => (
-            <NavLink key={to} to={to} className={linkClass}>
-              {label}
+        <nav className="hidden items-center gap-5 font-mono text-[13px] lg:flex" aria-label="Main navigation">
+          <Link to="/" preventScrollReset className={tagClass("__all") + (pathname === "/" && !activeTag ? " text-o" : "")}>
+            everything
+          </Link>
+          {tagLinks.map((l) => (
+            <Link key={l.tag} to={l.to} preventScrollReset className={tagClass(l.tag)}>
+              {l.label}
+            </Link>
+          ))}
+          <span className="h-4 w-px bg-ink/20" aria-hidden />
+          {pageLinks.map((l) => (
+            <NavLink key={l.to} to={l.to} className={pageClass}>
+              {l.label}
             </NavLink>
           ))}
         </nav>
 
         <button
           type="button"
-          className="rounded-lg border-2 border-ink bg-white p-2 shadow-hard-sm sm:hidden"
-          onClick={() => setMobileOpen((o) => !o)}
-          aria-expanded={mobileOpen}
-          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+          className="font-mono text-sm font-bold lg:hidden"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
         >
-          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden>
-            {mobileOpen ? (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-            ) : (
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M4 6h16M4 12h16M4 18h16" />
-            )}
-          </svg>
+          {open ? "close" : "menu"}
         </button>
       </div>
 
-      {mobileOpen && (
-        <div className="border-t-2 border-ink px-4 py-3 sm:hidden">
-          <nav className="flex flex-col gap-2" aria-label="Mobile navigation">
-            {navLinks.map(({ to, label }) => (
-              <NavLink key={to} to={to} className={linkClass} onClick={() => setMobileOpen(false)}>
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
+      {open && (
+        <nav
+          className="absolute inset-x-0 top-full grid grid-cols-2 gap-x-6 gap-y-3 bg-ink px-5 py-6 font-mono text-sm text-cream lg:hidden"
+          aria-label="Mobile navigation"
+        >
+          <Link to="/" onClick={() => setOpen(false)}>everything</Link>
+          {tagLinks.map((l) => (
+            <Link key={l.tag} to={l.to} onClick={() => setOpen(false)} className="text-o-light">
+              {l.label}
+            </Link>
+          ))}
+          {pageLinks.map((l) => (
+            <Link key={l.to} to={l.to} onClick={() => setOpen(false)}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
       )}
     </header>
   );

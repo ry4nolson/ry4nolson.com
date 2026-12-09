@@ -11,28 +11,20 @@ export function loader({ params }: Route.LoaderArgs) {
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  if (!loaderData) return [{ title: "Changelog · Ryan Olson" }];
-  return [{ title: `${loaderData.title} · Ryan Olson` }];
+  return [{ title: `${loaderData?.title ?? "Changelog"} · Ryan Olson` }];
 }
 
 export default function ChangelogPage() {
-  const { slug, projectTitle, title, html } = useLoaderData<typeof loader>();
-
+  const { slug, projectTitle, html } = useLoaderData<typeof loader>();
   return (
-    <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6 sm:py-16">
-      <p className="font-mono text-sm text-neutral-500">
-        <Link to="/projects" className="font-semibold text-brand-primary-dark hover:underline">
-          projects
-        </Link>
-        <span className="mx-2">/</span>
-        <Link to={`/projects/${slug}`} className="font-semibold text-brand-primary-dark hover:underline">
-          {slug}
-        </Link>
-        <span className="mx-2">/</span>
-        <span>changelog</span>
+    <div className="mx-auto max-w-3xl px-5 pt-4 sm:px-10">
+      <p className="font-mono text-xs text-ink/60">
+        <Link to="/?t=code" className="text-o-dark hover:underline">code</Link> /{" "}
+        <Link to={`/projects/${slug}`} className="text-o-dark hover:underline">{slug}</Link> / changelog
       </p>
-      <p className="kicker mt-8">{projectTitle}</p>
-      <h1 className="mt-2 font-display text-5xl font-extrabold tracking-tight">{title}</h1>
+      <h1 className="wall mt-4 text-6xl sm:text-7xl">
+        {projectTitle} <span className="text-o">changes.</span>
+      </h1>
       <article className="prose-site mt-10" dangerouslySetInnerHTML={{ __html: html }} />
     </div>
   );
