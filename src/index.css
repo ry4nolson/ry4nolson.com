@@ -3,19 +3,73 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
-  }
   html {
     @apply scroll-smooth;
   }
   body {
-    @apply bg-white text-neutral-800;
+    @apply bg-paper text-ink;
+    background-image: radial-gradient(rgba(20, 20, 20, 0.09) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+  ::selection {
+    @apply bg-brand-primary text-white;
+  }
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-primary ring-offset-2 ring-offset-paper;
   }
 }
 
 @layer components {
-  .prose-brand {
-    @apply prose prose-neutral max-w-none prose-headings:font-semibold prose-headings:text-neutral-800 prose-a:text-brand-primary prose-a:no-underline hover:prose-a:underline;
+  /* chunky bordered card with a hard shadow that pops on hover */
+  .card {
+    @apply rounded-2xl border-2 border-ink bg-white shadow-hard;
+  }
+  .card-hover {
+    @apply transition duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-lg;
+  }
+  .btn {
+    @apply inline-flex items-center gap-2 rounded-xl border-2 border-ink px-5 py-3 font-display text-sm font-bold shadow-hard transition duration-150 ease-out hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-hard-lg active:translate-x-0.5 active:translate-y-0.5 active:shadow-none;
+  }
+  .btn-primary {
+    @apply btn bg-brand-primary text-white;
+  }
+  .btn-plain {
+    @apply btn bg-white text-ink;
+  }
+  .chip {
+    @apply inline-flex items-center rounded-full border-2 border-ink bg-white px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide;
+  }
+  .kicker {
+    @apply font-mono text-xs font-semibold uppercase tracking-[0.2em] text-brand-primary-dark;
+  }
+  .squiggle {
+    @apply underline decoration-brand-primary decoration-wavy decoration-2 underline-offset-[6px];
+  }
+  .prose-site {
+    @apply prose prose-lg max-w-none prose-neutral
+      prose-headings:font-display prose-headings:font-extrabold prose-headings:tracking-tight prose-headings:text-ink
+      prose-h2:mt-12 prose-h2:text-3xl prose-h3:text-xl
+      prose-p:leading-8 prose-p:text-neutral-800
+      prose-a:font-semibold prose-a:text-brand-primary-dark prose-a:decoration-2 prose-a:underline-offset-4 hover:prose-a:text-brand-primary
+      prose-strong:text-ink
+      prose-blockquote:border-l-4 prose-blockquote:border-brand-primary prose-blockquote:font-normal prose-blockquote:not-italic prose-blockquote:text-neutral-700
+      prose-code:rounded prose-code:bg-orange-100 prose-code:px-1.5 prose-code:py-0.5 prose-code:font-mono prose-code:text-[0.85em] prose-code:font-medium prose-code:text-ink prose-code:before:content-none prose-code:after:content-none
+      prose-pre:rounded-xl prose-pre:border-2 prose-pre:border-ink prose-pre:bg-ink prose-pre:shadow-hard
+      prose-img:rounded-xl prose-img:border-2 prose-img:border-ink
+      prose-hr:border-ink/20
+      prose-li:marker:text-brand-primary;
+  }
+  .prose-site pre code {
+    @apply bg-transparent p-0 text-neutral-100;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

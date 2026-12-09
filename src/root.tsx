@@ -1,9 +1,12 @@
 import {
+  isRouteErrorResponse,
+  Link,
   Links,
   Meta,
   Outlet,
   Scripts,
   ScrollRestoration,
+  useRouteError,
 } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
@@ -12,7 +15,13 @@ import "~/index.css";
 export function links() {
   return [
     { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-    { rel: "icon", type: "image/x-icon", href: "/favicon.ico" },
+    { rel: "alternate", type: "application/rss+xml", title: "Ryan Olson's blog", href: "/rss.xml" },
+    { rel: "preconnect", href: "https://fonts.googleapis.com" },
+    { rel: "preconnect", href: "https://fonts.gstatic.com", crossOrigin: "anonymous" },
+    {
+      rel: "stylesheet",
+      href: "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400..800&family=Inter:wght@400..700&family=JetBrains+Mono:wght@400..700&display=swap",
+    },
   ];
 }
 
@@ -22,10 +31,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#fbf6ee" />
         <Meta />
         <Links />
       </head>
-      <body className="flex min-h-full flex-col bg-white text-neutral-800 antialiased">
+      <body className="flex min-h-full flex-col antialiased">
         {children}
         <ScrollRestoration />
         <Scripts />
@@ -40,6 +50,34 @@ export default function Root() {
       <Header />
       <main className="flex-1">
         <Outlet />
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export function ErrorBoundary() {
+  const error = useRouteError();
+  const is404 = isRouteErrorResponse(error) && error.status === 404;
+
+  return (
+    <>
+      <Header />
+      <main className="flex-1">
+        <div className="mx-auto max-w-3xl px-4 py-24 text-center sm:px-6">
+          <p className="kicker">{is404 ? "404" : "error"}</p>
+          <h1 className="mt-4 font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
+            {is404 ? "Nothing here." : "Well, that broke."}
+          </h1>
+          <p className="mt-6 text-lg text-neutral-700">
+            {is404
+              ? "Either you typed it wrong or I moved it. Probably me."
+              : "Something went sideways on my end. Try again in a sec."}
+          </p>
+          <Link to="/" className="btn-primary mt-10">
+            Take me home
+          </Link>
+        </div>
       </main>
       <Footer />
     </>

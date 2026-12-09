@@ -1,55 +1,82 @@
+import { Link } from "react-router";
+import { accentClasses, activeProjects } from "~/lib/projects";
+
 export function meta() {
   return [
     { title: "About · Ryan Olson" },
-    {
-      name: "description",
-      content:
-        "Who I am, what I build, and how to say hi.",
-    },
+    { name: "description", content: "Who I am, what I build, and how to say hi." },
   ];
 }
 
+const facts = [
+  { k: "based in", v: "the US" },
+  { k: "runs", v: "ry4nolson LLC" },
+  { k: "writes", v: "TypeScript, Swift, a little Rust" },
+  { k: "ships to", v: "the web, macOS, sometimes Windows and Linux" },
+];
+
 export default function About() {
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 sm:py-16">
-      <h1 className="text-3xl font-bold tracking-tight text-neutral-900 sm:text-4xl">
-        About
+    <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20">
+      <p className="kicker">Hi</p>
+      <h1 className="mt-3 font-display text-5xl font-extrabold tracking-tight sm:text-6xl">
+        I'm Ryan. I make <span className="squiggle">things</span>.
       </h1>
 
-      <div className="prose-brand mt-8 prose prose-lg">
-        <p>
-          I'm Ryan. I build stuff on the web and run{" "}
-          <strong className="text-brand-primary">ry4nolson LLC</strong> so I can keep doing it.
-          Based in the US, mostly React/TypeScript, and I like it when things are clear and actually work.
-        </p>
-        <p>
-          I'd rather ship something useful than over-engineer the perfect thing.
-          So: web apps, dashboards, migration tools, project hubs, and the occasional static site or blog (like this one).
-        </p>
+      <div className="mt-12 grid gap-12 md:grid-cols-[1.4fr_1fr]">
+        <div className="space-y-6 text-lg leading-8 text-neutral-800">
+          <p>
+            I build software and run <strong>ry4nolson LLC</strong> so I can keep doing it. Some of it is client work.
+            A lot of it is me getting annoyed at a tool and writing a smaller, faster one.
+          </p>
+          <p>
+            I'd rather ship something useful than polish the perfect thing forever. That's how you end up with a PDF
+            viewer, a link router, a NAS sync app, and a guitar designer all on the same shelf.
+          </p>
+          <p>
+            Most of what I put out is free and open source. If something I made saves you an afternoon, that's the
+            whole point.
+          </p>
+        </div>
 
-        <h2 className="mt-10 text-xl font-bold text-neutral-900">
-          The stack (roughly)
-        </h2>
-        <ul>
-          <li>React, Node, TypeScript — the usual suspects</li>
-          <li><a href="https://cutoverapp.dev" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-primary underline hover:no-underline">Cutover</a> — compare old vs new during a site migration so you don’t break anything</li>
-          <li><a href="https://theannex.app" target="_blank" rel="noopener noreferrer" className="font-medium text-brand-primary underline hover:no-underline">The Annex</a> — macOS menu bar app that syncs your Mac to your NAS (open source, optional support)</li>
-          <li>Netlify, Vercel, boring old servers — whatever gets it out the door</li>
-        </ul>
-
-        <h2 className="mt-10 text-xl font-bold text-neutral-900">
-          Say hi
-        </h2>
-        <p>
-          <a
-            href="mailto:hello@ry4nolson.com"
-            className="font-medium text-brand-primary underline hover:no-underline"
-          >
-            hello@ry4nolson.com
-          </a>
-          {" "}— for work, collabs, or just to chat. I usually reply within a few days.
-        </p>
+        <aside className="card h-fit p-6">
+          <dl className="space-y-4">
+            {facts.map(({ k, v }) => (
+              <div key={k}>
+                <dt className="kicker">{k}</dt>
+                <dd className="mt-1 font-display text-lg font-bold">{v}</dd>
+              </div>
+            ))}
+          </dl>
+        </aside>
       </div>
+
+      <section className="mt-20">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight">What I'm working on</h2>
+        <ul className="mt-6 grid gap-3 sm:grid-cols-2">
+          {activeProjects.map((p) => (
+            <li key={p.slug}>
+              <Link to={`/projects/${p.slug}`} className="card card-hover flex items-start gap-4 p-4">
+                <span className={`mt-1.5 h-4 w-4 shrink-0 rounded-full border-2 border-ink ${accentClasses[p.accent].bg}`} aria-hidden />
+                <span>
+                  <span className="font-display text-lg font-extrabold">{p.title}</span>
+                  <span className="block text-neutral-700">{p.tagline}</span>
+                </span>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="card mt-20 bg-brand-primary p-8 text-white sm:p-10">
+        <h2 className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">Say hi</h2>
+        <p className="mt-3 max-w-xl text-lg text-white/90">
+          Work, collabs, bug reports, or just to tell me my PDF viewer is good. I usually reply within a few days.
+        </p>
+        <a href="mailto:hello@ry4nolson.com" className="btn mt-6 bg-white text-ink">
+          hello@ry4nolson.com
+        </a>
+      </section>
     </div>
   );
 }

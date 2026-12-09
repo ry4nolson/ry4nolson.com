@@ -1,44 +1,41 @@
 import { Link } from "react-router";
-
-const navLinks = [
-  { to: "/", label: "Home" },
-  { to: "/about", label: "About" },
-  { to: "/projects", label: "Projects" },
-];
+import { navLinks } from "./nav";
 
 export function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-neutral-200 bg-white text-neutral-600">
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6">
-        <div className="flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+    <footer className="mt-24 border-t-2 border-ink bg-ink text-paper">
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6">
+        <div className="flex flex-col gap-10 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <Link
-              to="/"
-              className="font-bold text-brand-primary transition hover:text-brand-primary-light"
-            >
-              ry4nolson
-            </Link>
-            <p className="mt-1 text-sm text-neutral-500">
-              © {year} Ryan Olson · ry4nolson LLC
+            <p className="font-display text-3xl font-extrabold tracking-tight sm:text-4xl">
+              Got a thing that needs building?
             </p>
+            <a
+              href="mailto:hello@ry4nolson.com"
+              className="mt-3 inline-block font-mono text-lg text-brand-primary-light underline decoration-2 underline-offset-4 hover:text-white"
+            >
+              hello@ry4nolson.com
+            </a>
           </div>
-          <nav
-            className="flex flex-wrap gap-x-6 gap-y-1 text-sm"
-            aria-label="Footer navigation"
-          >
+          <nav className="flex flex-wrap gap-x-6 gap-y-2 font-mono text-sm" aria-label="Footer navigation">
             {navLinks.map(({ to, label }) => (
-              <Link
-                key={to}
-                to={to}
-                className="text-neutral-500 transition hover:text-brand-primary"
-              >
+              <Link key={to} to={to} className="text-paper/70 transition hover:text-white">
                 {label}
               </Link>
             ))}
+            <a href="https://github.com/ry4nolson" className="text-paper/70 transition hover:text-white">
+              GitHub
+            </a>
+            <a href="/rss.xml" className="text-paper/70 transition hover:text-white">
+              RSS
+            </a>
           </nav>
         </div>
+        <p className="mt-12 border-t border-paper/15 pt-6 font-mono text-xs text-paper/50">
+          © {year} Ryan Olson · ry4nolson LLC · made by hand, mostly
+        </p>
       </div>
     </footer>
   );

@@ -8,14 +8,23 @@ Personal portfolio for **Ryan Olson** (ry4nolson LLC). Built with React 19, Reac
 - **Tailwind CSS** for styling
 - **Vite** with `@react-router/dev/vite`
 - **Netlify** hosting via `@netlify/vite-plugin-react-router`
-- **Markdown** for optional project changelogs in `content/changelogs/*.md` (parsed at build time with gray-matter + marked)
+- **Markdown** for blog posts in `content/posts/*.md` and project changelogs in `content/changelogs/*.md` (bundled at build time with `import.meta.glob`, parsed with gray-matter + marked)
 - **TypeScript** throughout
 
 ## Structure
 
-- **Home** — Intro, highlights, link to Projects
-- **About** — Bio, ry4nolson LLC, what I build, contact
-- **Projects** — List/cards for projects (e.g. [The Annex](https://theannex.app), [Cutover](https://cutoverapp.dev)); each project can optionally have a **Changelog** at `/projects/:slug/changelog`
+- **Home**: hero, project grid, latest posts
+- **Projects** (`/projects`): active projects plus a retired shelf. Each one has a page at `/projects/:slug` and an optional changelog at `/projects/:slug/changelog`
+- **Blog** (`/blog`, `/blog/:slug`, `/rss.xml`)
+- **About**
+
+## Adding a project
+
+Add an entry to `src/lib/projects.ts`. Set `status: "deprecated"` with a `statusNote` to move it to the retired shelf. For a changelog, add `content/changelogs/<slug>.md`.
+
+## Writing a post
+
+Add `content/posts/<slug>.md` with frontmatter (`title`, `date`, optional `description`, `tags`, `draft`). See `content/posts/README.md`. Drafts only show in `npm run dev`.
 
 ## Run locally
 
