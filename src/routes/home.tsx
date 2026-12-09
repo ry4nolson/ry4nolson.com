@@ -20,7 +20,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
     {
       name: "description",
       content:
-        "Ryan Olson builds guitars, bakes bread, keeps goldfish, prints things, lasers stuff, spins records, and writes software.",
+        "Ryan Olson builds guitars, cooks, keeps goldfish, prints things, lasers stuff, spins records, and writes software.",
     },
   ];
 }
@@ -29,8 +29,8 @@ export function meta({ loaderData }: Route.MetaArgs) {
 const SENTENCE: ({ text: string; tag?: string; style?: "outline" | "box" } | string)[] = [
   "ryan builds ",
   { text: "guitars,", tag: "guitars" },
-  " bakes ",
-  { text: "bread,", tag: "kitchen" },
+  " ",
+  { text: "cooks stuff,", tag: "kitchen" },
   " keeps ",
   { text: "goldfish,", tag: "pond" },
   " prints things, ",

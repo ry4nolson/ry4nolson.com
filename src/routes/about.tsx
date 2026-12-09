@@ -25,7 +25,7 @@ export default function About() {
       <div className="mt-14 grid gap-12 md:grid-cols-[1.4fr_1fr]">
         <div className="space-y-6 text-xl leading-relaxed text-ink/85">
           <p>
-            I build guitars, bake bread, keep goldfish in a stock tank, 3D print and laser cut whatever the week calls
+            I build guitars, cook, keep goldfish in a stock tank, 3D print and laser cut whatever the week calls
             for, spin records, and write software. This site is all of it, in no particular order.
           </p>
           <p>
