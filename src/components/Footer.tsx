@@ -34,7 +34,7 @@ export function Footer() {
           </nav>
         </div>
         <p className="mt-12 border-t border-paper/15 pt-6 font-mono text-xs text-paper/50">
-          © {year} Ryan Olson · ry4nolson LLC · made by hand, mostly
+          © {year} Ryan Olson · ry4nolson LLC · built with Claude and Windsurf, steered by me
         </p>
       </div>
     </footer>

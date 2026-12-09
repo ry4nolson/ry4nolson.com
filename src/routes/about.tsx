@@ -11,7 +11,8 @@ export function meta() {
 const facts = [
   { k: "based in", v: "the US" },
   { k: "runs", v: "ry4nolson LLC" },
-  { k: "writes", v: "TypeScript, Swift, a little Rust" },
+  { k: "stack", v: "TypeScript, Swift, a little Rust" },
+  { k: "builds with", v: "Claude and Windsurf" },
   { k: "ships to", v: "the web, macOS, sometimes Windows and Linux" },
 ];
 
@@ -32,6 +33,11 @@ export default function About() {
           <p>
             I'd rather ship something useful than polish the perfect thing forever. That's how you end up with a PDF
             viewer, a link router, a NAS sync app, and a guitar designer all on the same shelf.
+          </p>
+          <p>
+            I build with AI, and I'm not shy about it. Claude and Windsurf write a lot of the code. I decide what
+            gets built, how it should feel, what's good enough, and what ships. That's how one person keeps a shelf
+            this full without it all rotting.
           </p>
           <p>
             Most of what I put out is free and open source. If something I made saves you an afternoon, that's the
