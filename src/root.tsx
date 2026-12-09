@@ -6,10 +6,12 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
   useRouteError,
 } from "react-router";
 import { Header } from "~/components/Header";
 import { Footer } from "~/components/Footer";
+import { absoluteUrl } from "~/lib/site";
 import "~/index.css";
 
 export function links() {
@@ -25,13 +27,25 @@ export function links() {
   ];
 }
 
+function canonicalPath(pathname: string, search: string): string {
+  // the only query that makes a distinct page is the home tag filter
+  const t = new URLSearchParams(search).get("t");
+  const path = pathname !== "/" ? pathname.replace(/\/+$/, "") : "/";
+  return path === "/" && t ? `/?t=${encodeURIComponent(t)}` : path;
+}
+
 export function Layout({ children }: { children: React.ReactNode }) {
+  const { pathname, search } = useLocation();
+  const canonical = absoluteUrl(canonicalPath(pathname, search));
   return (
     <html lang="en" className="h-full">
       <head>
         <meta charSet="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="theme-color" content="#fff4ea" />
+        <link rel="canonical" href={canonical} />
+        <meta property="og:url" content={canonical} />
+        <meta property="og:site_name" content="Ryan Olson" />
         <Meta />
         <Links />
       </head>

@@ -1,4 +1,4 @@
-# ry4nolson.com
+# ry4n.io
 
 Personal portfolio for **Ryan Olson** (ry4nolson LLC). Built with React 19, React Router v7 (SSR), Tailwind CSS, Vite, and Netlify.
 

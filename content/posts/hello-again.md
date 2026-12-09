@@ -14,7 +14,7 @@ Whatever. Notes on building Clumsy, why knURLink exists, guitar stuff, things th
 
 ## Formatting check
 
-Some **bold**, some `inline code`, a [link](https://ry4nolson.com), and a list:
+Some **bold**, some `inline code`, a [link](https://ry4n.io), and a list:
 
 - one
 - two

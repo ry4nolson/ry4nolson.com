@@ -1,6 +1,5 @@
 import { listPosts } from "~/lib/posts.server";
-
-const SITE = "https://ry4nolson.com";
+import { SITE_URL as SITE } from "~/lib/site";
 
 function escape(s: string): string {
   return s

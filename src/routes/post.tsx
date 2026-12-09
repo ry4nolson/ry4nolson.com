@@ -1,3 +1,4 @@
+import { absoluteUrl } from "~/lib/site";
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/post";
 import { formatDate } from "~/components/PostList";
@@ -19,7 +20,7 @@ export function meta({ loaderData }: Route.MetaArgs) {
     { property: "og:title", content: post.title },
     { property: "og:description", content: post.description },
     { property: "og:type", content: "article" },
-    ...(post.image ? [{ property: "og:image", content: post.image }] : []),
+    ...(post.image ? [{ property: "og:image", content: post.image.startsWith("http") ? post.image : absoluteUrl(post.image) }] : []),
   ];
 }
 
