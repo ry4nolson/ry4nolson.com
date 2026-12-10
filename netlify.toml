@@ -5,3 +5,16 @@
 
 [build.environment]
   NODE_VERSION = "20"
+
+# old domain -> ry4n.io. host-scoped, so previews and ry4nolson.netlify.app are untouched.
+[[redirects]]
+  from = "https://ry4nolson.com/*"
+  to = "https://ry4n.io/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://www.ry4nolson.com/*"
+  to = "https://ry4n.io/:splat"
+  status = 301
+  force = true
