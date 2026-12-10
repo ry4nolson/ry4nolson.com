@@ -72,7 +72,7 @@ export const projects: Project[] = [
     status: "active",
     sticker: "MIT",
     links: [
-      { label: "Website", href: "https://ry4nolson.github.io/knurlink/" },
+      { label: "Website", href: "https://knurlink.ry4n.io/" },
       { label: "GitHub", href: "https://github.com/ry4nolson/knurlink" },
     ],
   },
