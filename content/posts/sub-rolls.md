@@ -5,38 +5,42 @@ type: recipe
 tags: [kitchen]
 version: "2"
 time: about 2 1/2 hr, 20 min of it work
-description: Stand mixer does the mixing and kneading, the silicone mold holds the shape. One batch, four 8 inch rolls.
-batches:
-  - label: 4 channel mold
-    detail: 4 rolls, about 8"
-    pieces: 4
+description: Stand mixer does the mixing and kneading, the silicone mold holds the shape. Four 8 inch rolls is one mold.
+noun: roll
+quantity: { min: 1, max: 8, default: 4 }
+sizes:
+  - label: 8"
+    detail: 4 channel mold
     each: 160
-    total: 640
-  - label: 3 channel French mold
-    detail: 3 rolls, about 12"
-    pieces: 3
+  - label: 12"
+    detail: 3 channel French mold
     each: 213
-    total: 640
     untested: true
+dough: 640
+gear:
+  - label: The 4 channel mold
+    url: https://link.amazon/B0ipb5xUl
+    sizes: [0]
 ingredients:
   - item: Bread flour
-    weight: 365 g
-    volume: 3 cups, spoon and level
+    g: 365
+    density: 2.5
+    note: Spoon and level if you're using cups.
   - item: Water
-    weight: 230 mL
-    volume: 1 cup less 1 tsp
+    ml: 230
   - item: Instant yeast
-    weight: 7 g, 1 whole packet
-    volume: 2 1/4 tsp
+    g: 7
+    density: 3.2
+    packet: 7
   - item: Butter
-    weight: 21 g
-    volume: 1 1/2 tbsp
+    g: 21
+    density: 4.7
   - item: Sugar
-    weight: 15 g
-    volume: 1 tbsp + 1/2 tsp
+    g: 15
+    density: 4.1
   - item: Table salt
-    weight: 7 g
-    volume: 1 1/8 tsp
+    g: 7
+    density: 6
 ovens:
   - label: Full oven
     temp: 375F
@@ -48,7 +52,7 @@ ovens:
     time: 18-24 min
 steps:
   - title: Dry
-    do: Set the mold in the sheet pan and spray the channels lightly. Dough hook on. Flour, sugar, the whole yeast packet and salt into the mixer bowl, lowest speed, 15 seconds. The yeast goes in the flour, not the water.
+    do: Set the mold in the sheet pan and spray the channels lightly. Dough hook on. Flour, sugar, yeast and salt into the mixer bowl, lowest speed, 15 seconds. The yeast goes in the flour, not the water.
     done: It looks like plain flour again.
   - title: Heat
     do: Microwave the water and butter in 15 second bursts until the butter melts. Check it with the thermometer.

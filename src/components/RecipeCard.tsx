@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { fillTokens, minutesRange, type Recipe } from "~/lib/recipe";
+import { factValue, fillTokens, minutesRange, scaleIngredient, type Recipe } from "~/lib/recipe";
 
 /* everything the cook touches, saved per recipe so a locked phone doesn't wipe it */
 interface CookState {
-  batch: number;
+  /** -1 means "use the recipe's default" */
+  qty: number;
+  size: number;
   units: "weight" | "volume";
   oven: number;
   have: number[];
@@ -16,7 +18,8 @@ interface CookState {
 }
 
 const blank = (): CookState => ({
-  batch: 0,
+  qty: -1,
+  size: -1,
   units: "weight",
   oven: 0,
   have: [],
@@ -194,12 +197,18 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
   const { unlock, ring } = useAlarm();
   const wake = useWakeLock();
 
-  const batchIdx = Math.min(state.batch, recipe.batches.length - 1);
+  const { min, max } = recipe.quantity;
+  const qty = state.qty < 0 ? recipe.quantity.default : Math.min(max, Math.max(min, state.qty));
+  const sizeIdx = state.size < 0 ? recipe.defaultSize : Math.min(state.size, recipe.sizes.length - 1);
   const ovenIdx = Math.min(state.oven, Math.max(0, recipe.ovens.length - 1));
-  const batch = recipe.batches[batchIdx];
+  const size = recipe.sizes[sizeIdx];
+  const amounts = useMemo(
+    () => recipe.ingredients.map((ing) => scaleIngredient(ing, recipe, qty, sizeIdx)),
+    [recipe, qty, sizeIdx]
+  );
   const oven = recipe.ovens[ovenIdx];
-  const hasVolume = recipe.ingredients.some((i) => i.volume[batchIdx]);
-  const hasWeight = recipe.ingredients.some((i) => i.weight[batchIdx]);
+  const hasVolume = amounts.some((a) => a.volume);
+  const hasWeight = amounts.some((a) => a.weight);
   const groups = useMemo(() => {
     const out: { name?: string; items: { ing: Recipe["ingredients"][number]; i: number }[] }[] = [];
     recipe.ingredients.forEach((ing, i) => {
@@ -209,7 +218,7 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
     });
     return out;
   }, [recipe.ingredients]);
-  const fill = (text: string) => fillTokens(text, recipe, batchIdx, ovenIdx);
+  const fill = (text: string) => fillTokens(text, recipe, qty, sizeIdx, ovenIdx);
 
   /* timers tick off wall clock time, so a backgrounded tab catches up */
   const [now, setNow] = useState(() => Date.now());
@@ -225,10 +234,10 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
     (i: number) => {
       const t = recipe.steps[i]?.timer;
       if (!t) return 0;
-      if (t.bake) return minutesRange(oven?.time[batchIdx] ?? "")?.[0] ?? 0;
+      if (t.bake) return minutesRange(oven?.time[sizeIdx] ?? "")?.[0] ?? 0;
       return t.minutes;
     },
-    [recipe.steps, oven, batchIdx]
+    [recipe.steps, oven, sizeIdx]
   );
 
   const rung = useRef<Set<string>>(new Set());
@@ -271,17 +280,19 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
 
   const current = recipe.steps.findIndex((_, i) => !state.done.includes(i));
   const weighed = parseFloat(state.weighed);
-  const pieces = batch?.pieces;
+  const pieces = qty;
+  const total = size ? Math.round(size.each * qty) : 0;
+  const gear = recipe.gear.filter((g) => !g.sizes || g.sizes.includes(sizeIdx));
 
   const reset = () =>
-    setState((s) => ({ ...blank(), batch: s.batch, units: s.units, oven: s.oven, skip: s.skip }));
+    setState((s) => ({ ...blank(), qty: s.qty, size: s.size, units: s.units, oven: s.oven, skip: s.skip }));
 
   return (
     <section className="mt-12" aria-label="recipe">
       {/* ---- controls ---- */}
       <div className="bg-o p-6 sm:p-8">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
-          <p className="kicker text-ink/70">step 1: pick a batch</p>
+          <p className="kicker text-ink/70">step 1: how many, how big</p>
           <dl className="flex flex-wrap gap-x-6 gap-y-1 font-mono text-sm">
             {recipe.version && (
               <div className="flex gap-2">
@@ -298,25 +309,44 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
           </dl>
         </div>
 
-        {recipe.batches.length > 1 ? (
-          <div className="mt-4">
+        <div className="mt-4 flex flex-wrap items-center gap-x-8 gap-y-4">
+          <div className="flex items-center gap-1" role="group" aria-label="how many">
+            <button
+              type="button"
+              aria-label="fewer"
+              disabled={qty <= min}
+              onClick={() => set({ qty: qty - 1, weighed: "" })}
+              className="grid h-12 w-12 place-items-center rounded-full text-2xl font-bold ring-1 ring-ink/25 transition hover:ring-ink disabled:opacity-30 disabled:hover:ring-ink/25"
+            >
+              −
+            </button>
+            <output aria-live="polite" className="min-w-[5.5rem] text-center">
+              <span className="block text-5xl font-extrabold leading-none tracking-tight tabular-nums">{qty}</span>
+              <span className="font-mono text-xs font-bold">{qty === 1 ? recipe.noun[0] : recipe.noun[1]}</span>
+            </output>
+            <button
+              type="button"
+              aria-label="more"
+              disabled={qty >= max}
+              onClick={() => set({ qty: qty + 1, weighed: "" })}
+              className="grid h-12 w-12 place-items-center rounded-full text-2xl font-bold ring-1 ring-ink/25 transition hover:ring-ink disabled:opacity-30 disabled:hover:ring-ink/25"
+            >
+              +
+            </button>
+          </div>
+          {recipe.sizes.length > 1 && (
             <Segmented
-              label="batch"
-              value={batchIdx}
-              onChange={(v) => set({ batch: v, weighed: "" })}
-              options={recipe.batches.map((b, i) => ({
+              label="size"
+              value={sizeIdx}
+              onChange={(v) => set({ size: v, weighed: "" })}
+              options={recipe.sizes.map((sz, i) => ({
                 value: i,
-                label: b.label,
-                sub: b.untested ? "untested" : b.detail,
+                label: sz.label,
+                sub: sz.untested ? `${sz.detail ? `${sz.detail}, ` : ""}untested` : sz.detail,
               }))}
             />
-          </div>
-        ) : (
-          <p className="mt-3 text-2xl font-extrabold tracking-tight">
-            {batch.label}
-            {batch.detail && <span className="ml-3 font-mono text-sm font-normal text-ink/70">{batch.detail}</span>}
-          </p>
-        )}
+          )}
+        </div>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-8 gap-y-4 border-t border-ink/15 pt-5">
           {hasVolume && hasWeight && (
@@ -378,8 +408,7 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
                 {items.map(({ ing, i }) => {
                   const have = state.have.includes(i);
                   const skipped = state.skip.includes(i);
-                  const w = ing.weight[batchIdx];
-                  const v = ing.volume[batchIdx];
+                  const { weight: w, volume: v } = amounts[i];
                   const main = state.units === "volume" ? v || w : w || v;
                   const alt = state.units === "volume" ? (v ? w : "") : w ? v : "";
                   return (
@@ -432,19 +461,13 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
             </div>
           ))}
 
-          {(batch.total || pieces) && (
+          {total > 0 && (
             <div className="mt-6 bg-ink p-5 text-cream">
               <p className="kicker text-o">the split</p>
               <p className="mt-2 font-mono text-sm text-cream/70">
-                {batch.total && <>about {batch.total} g of dough</>}
-                {batch.total && pieces && ", "}
-                {pieces && (
-                  <>
-                    {pieces} pieces{batch.each && <> of about {batch.each} g</>}
-                  </>
-                )}
+                about {total} g of dough, {pieces} {pieces === 1 ? recipe.noun[0] : recipe.noun[1]} of about {size.each} g
               </p>
-              {pieces && (
+              {pieces > 1 && (
                 <label className="mt-4 block">
                   <span className="font-mono text-xs text-cream/60">what does yours weigh?</span>
                   <span className="mt-1 flex items-center gap-2">
@@ -452,14 +475,14 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
                       inputMode="decimal"
                       value={state.weighed}
                       onChange={(e) => set({ weighed: e.target.value.replace(/[^\d.]/g, "") })}
-                      placeholder={batch.total ? String(batch.total) : "0"}
+                      placeholder={String(total)}
                       className="w-28 rounded-md bg-cream px-3 py-2 font-mono text-lg font-bold text-ink placeholder:text-ink/30"
                     />
                     <span className="font-mono text-sm">g</span>
                   </span>
                 </label>
               )}
-              {pieces && weighed > 0 && (
+              {pieces > 1 && weighed > 0 && (
                 <p className="mt-4 text-3xl font-extrabold tracking-tight">
                   {pieces} × <span className="text-o">{Math.round(weighed / pieces)} g</span>
                 </p>
@@ -471,12 +494,32 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
             <div className="mt-6 border-t-4 border-o pt-4">
               <p className="kicker text-o-dark">bake</p>
               <p className="mt-2 text-2xl font-extrabold tracking-tight">
-                {oven.temp}, {oven.time[batchIdx]}
+                {oven.temp}, {oven.time[sizeIdx]}
               </p>
               <p className="font-mono text-sm text-ink/60">
                 {oven.label.toLowerCase()}
                 {oven.rack && `, ${oven.rack}`}
               </p>
+            </div>
+          )}
+
+          {gear.length > 0 && (
+            <div className="mt-6">
+              <p className="kicker text-o-dark">gear</p>
+              <ul className="mt-2 space-y-1">
+                {gear.map((g) => (
+                  <li key={g.url}>
+                    <a
+                      href={g.url}
+                      target="_blank"
+                      rel="noopener noreferrer nofollow"
+                      className="font-semibold text-o-dark underline decoration-2 underline-offset-4 hover:text-o"
+                    >
+                      {g.label} ↗
+                    </a>
+                  </li>
+                ))}
+              </ul>
             </div>
           )}
         </aside>
@@ -533,7 +576,7 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
                           {step.facts.map((f) => (
                             <div key={f.label} className="flex items-baseline gap-2 bg-cream px-3 py-1.5 ring-1 ring-inset ring-ink/15">
                               <dt className="font-mono text-xs text-ink/60">{f.label}</dt>
-                              <dd className="font-mono text-sm font-bold">{fill(f.value[batchIdx])}</dd>
+                              <dd className="font-mono text-sm font-bold">{factValue(f, recipe, qty, sizeIdx, ovenIdx)}</dd>
                             </div>
                           ))}
                         </dl>

@@ -18,6 +18,6 @@ Regular markdown here.
 ```
 
 - The first tag decides the tile color and which filter it lives under. Tags are defined in `src/lib/tags.ts`.
-- `type: recipe` turns the page into a cook-along card: batch picker, grams/cups and oven toggles, checkable ingredients (with optional ones you can skip), steps with "move on when" cues, built-in timers with alarms, and a dough split calculator. Progress saves in the browser. Copy `_recipe-template.md`, it documents every field. Old recipes with plain string ingredients and no `steps` still get the simple card.
+- `type: recipe` turns the page into a cook-along card: quantity and size pickers that scale the amounts, grams/cups and oven toggles, checkable ingredients (with optional ones you can skip), steps with "move on when" cues, built-in timers with alarms, and a dough split calculator. Progress saves in the browser. Copy `_recipe-template.md`, it documents every field. Old recipes with plain string ingredients and no `steps` still get the simple card.
 - `draft: true` hides the post everywhere except `npm run dev`. Delete the line to publish.
 - Files starting with `_` and this README are ignored.

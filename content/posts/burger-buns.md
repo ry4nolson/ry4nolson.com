@@ -5,65 +5,56 @@ type: recipe
 tags: [kitchen]
 version: "4.5"
 time: about 1 hr 45 min
-description: Same round pans as the Schlotzsky's bread. Pick a batch, weigh the flour, one rise.
-batches:
-  - label: 2 buns
-    detail: 4" pans
-    pieces: 2
-    each: 85
-    total: 175
-  - label: 3 buns
-    detail: 4" pans
-    pieces: 3
-    each: 85
-    total: 260
-  - label: 2 buns
-    detail: 5" pans
-    pieces: 2
+description: Same round pans as the Schlotzsky's bread. Pick how many and how big, weigh the flour, one rise.
+noun: bun
+quantity: { min: 1, max: 8, default: 3 }
+sizes:
+  - label: 4"
+    detail: about 87 g
+    each: 87
+  - label: 5"
+    detail: about 130 g
     each: 130
-    total: 260
-  - label: 3 buns
-    detail: 5" pans
-    pieces: 3
-    each: 130
-    total: 390
+dough: 390
+gear:
+  - label: The round pans
+    url: https://link.amazon/B08hsHlE8
 ingredients:
   - item: Bread flour
-    weight: [80 g, 120 g, 120 g, 180 g]
-    volume: [2/3 cup, 1 cup, 1 cup, 1 1/2 cups]
+    g: 180
+    density: 2.5
   - item: Water
-    weight: [58 mL, 85 mL, 85 mL, 128 mL]
-    volume: [1/4 cup, 1/3 cup + 1 tsp, 1/3 cup + 1 tsp, 1/2 cup + 2 tsp]
+    ml: 128
   - item: Beaten egg
-    volume: [1 tbsp, 1 1/2 tbsp, 1 1/2 tbsp, 2 heaping tbsp]
-    note: Beat one whole egg (about 3 tbsp). This much goes in the dough, the rest is your egg wash.
+    tsp: 6.75
+    note: Beat one whole egg, about 3 tbsp (two for a big batch). This much goes in the dough, the rest is your egg wash.
   - item: Butter
-    weight: [9 g, 14 g, 14 g, 21 g]
-    volume: [2 tsp, 1 tbsp, 1 tbsp, 1 1/2 tbsp]
+    g: 21
+    density: 4.7
   - item: Sugar
-    weight: [8 g, 12 g, 12 g, 19 g]
-    volume: [2 tsp, 1 tbsp, 1 tbsp, 1 1/2 tbsp]
+    g: 19
+    density: 4
   - item: Instant yeast
-    weight: [1.6 g, 2.4 g, 2.4 g, 3.6 g]
-    volume: [1/2 tsp, 3/4 tsp, 3/4 tsp, 1 1/8 tsp]
+    g: 3.6
+    density: 3.2
   - item: Salt
-    weight: [1.5 g, 2.3 g, 2.3 g, 3.4 g]
-    volume: [1/4 tsp, 1/4 + 1/8 tsp, 1/4 + 1/8 tsp, 1/2 tsp heaping]
+    g: 3.4
+    density: 6
     note: Table salt or fine sea salt.
   - item: Potato flakes
     optional: true
-    weight: [5 g, 7 g, 7 g, 11 g]
-    volume: [1 heaping tbsp, 2 tbsp, 2 tbsp, 3 tbsp]
+    g: 11
+    density: 1.2
     note: Plain instant flakes. Softer bun, stays fresh longer. Skipping them? They soak up a lot of water, so hold some back and add it in step 4 until it feels right.
 ovens:
   - label: Oven
     temp: 375F
     rack: middle rack
-    time: [15-19 min, 15-19 min, 17-21 min, 17-21 min]
+    time: [15-19 min, 17-21 min]
   - label: Toaster oven
     temp: 350F convection
     rack: lowest rack
-    time: [18-22 min, 18-22 min, 20-24 min, 20-24 min]
+    time: [18-22 min, 20-24 min]
 steps:
   - title: Pans and egg
     do: Grease the pans with soft butter, bottoms and all the way up the walls. Not oil spray, it slides off steel walls and the buns stick. Beat one egg.
@@ -79,7 +70,7 @@ steps:
       label: rest
       minutes: 10
   - title: Knead
-    do: Knead 5-10 minutes. Mixer only for 3 x 5" (hook, speed 2, 7-8 min). Add-ins like diced jalapeno go in the last minute.
+    do: Knead 5-10 minutes. Mixer only for big batches, about 390 g of dough and up (hook, speed 2, 7-8 min). Add-ins like diced jalapeno go in the last minute.
     done: A small piece stretches thin without tearing right away. Passes early? It's done. Still batter-like after 3 minutes? Flour 1 tsp at a time. Stiff? Water 1 tsp at a time.
     timer:
       label: knead

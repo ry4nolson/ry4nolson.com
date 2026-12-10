@@ -8,33 +8,50 @@ time: about 2 hr
 description: One line for the top of the page and link previews.
 draft: true
 
-# the batch picker. one entry per column on your sheet. pieces/each/total feed the split calculator.
-batches:
-  - label: Small
-    detail: 3 x 4" pans
-    pieces: 3
-    each: 95       # grams per piece
-    total: 284     # grams of dough, about
-  - label: Large
-    detail: 3 x 6" pans
-    pieces: 3
+# the cook picks how many and which size. amounts below scale to match.
+noun: bun                 # "rolls" is figured out, set nouns: if the plural is weird
+quantity: { min: 1, max: 6, default: 3 }
+sizes:
+  - label: 4"
+    detail: slider        # small print on the button
+    each: 95              # grams of dough per piece
+  - label: 6"
     each: 213
-    total: 639
-    untested: true # shows an "untested" tag
+    untested: true        # shows "untested"
+defaultSize: 0            # which size starts picked, counting from 0
 
-# a list is one value per batch, a single value is the same for every batch.
-# weight shows when "grams" is picked, volume when "cups" is picked. either can be missing.
+# the ingredient amounts below make this many grams of dough
+dough: 426
+
+# links in the sidebar. sizes limits a link to some sizes, counting from 0.
+gear:
+  - label: The round pans
+    url: https://example.com/pans
+    sizes: [0]
+
+# g: weighed. density is grams per tsp, used to work out cups. packet: 7 shows "1 packet" near 7 g.
+# ml: liquids. tsp: volume only (beaten egg). perPiece: tsp per pan, one per size (pan butter).
 ingredients:
   - item: Bread flour
     group: dry, in the bowl   # optional heading
-    weight: [150 g, 338 g]
-    volume: [1 1/4 cups, 2 3/4 cups + 1 tbsp]
+    g: 225
+    density: 2.5
+  - item: Instant yeast
+    g: 5
+    density: 3.2
+    packet: 7
+  - item: Milk
+    ml: 120
   - item: Potato flakes
     optional: true            # gets a skip button
-    weight: [5 g, 11 g]
+    g: 7
+    density: 1.2
     note: Small print under the ingredient.
+  - item: Soft butter
+    group: for the pans
+    perPiece: [0.67, 1.5]
 
-# oven toggle. time is per batch, and the bake timer uses the low end of it.
+# oven toggle. time is per size. the bake timer uses the low end.
 ovens:
   - label: Oven
     temp: 375F
@@ -45,16 +62,20 @@ ovens:
     rack: lowest rack
     time: [15-20 min, about 20 min]
 
-# do = the instruction, done = "move on when". both are optional except do.
-# tokens fill in from the picked batch and oven: {pieces} {each} {total} {batch} {oven} {temp} {rack} {bake}
+# do = the instruction, done = "move on when". only do is required.
+# tokens fill in from what's picked: {pieces} {noun} {size} {each} {total} {oven} {temp} {rack} {bake}
 # a line that starts with { needs quotes around it.
 steps:
   - title: Mix
     do: Stir it all together.
     done: No dry flour left.
-    facts:                    # little per-batch numbers next to the step
+    facts:                    # little numbers next to the step
+      - label: batter
+        value: about {total}
       - label: by hand
-        value: [65 strokes, 150 strokes]
+        perGram: 0.235        # scales with the dough
+        unit: strokes
+        round: 5
   - title: Rest
     do: Cover it.
     timer: 10                 # plain minutes
@@ -66,7 +87,7 @@ steps:
       hint: usually 40-60 min
   - title: Bake
     do: Split into {pieces}, about {each} each. Bake at {temp}, {bake}.
-    timer: bake               # uses the picked oven and batch
+    timer: bake               # uses the picked oven and size
 ---
 
 Copy this file, drop the underscore from the name, fill it in. Files that start with `_` are ignored.
