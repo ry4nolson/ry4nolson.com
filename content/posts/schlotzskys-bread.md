@@ -102,7 +102,6 @@ steps:
       label: rise
       minutes: 65
       hint: anywhere from 45 to 75 min
-    photo: "TODO: the risen batter in the pans"
   - title: Bake
     do: "{oven} at {temp}, {rack}, {bake}. All together. Turn the pans halfway."
     done: Golden, and 190 to 200F inside.
@@ -113,7 +112,6 @@ steps:
     timer:
       label: knife out at
       minutes: 5
-    photo: "TODO: the cut crumb"
 ---
 
 ## If it goes wrong

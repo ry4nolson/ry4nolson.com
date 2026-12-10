@@ -189,8 +189,10 @@ function useWakeLock() {
   return { supported, on, flip };
 }
 
-/** a marked hole where a photo goes, so a missing one is obvious and nothing breaks */
+/** a marked hole where a photo goes, dev only */
 export function PhotoTodo({ text, tall }: { text: string; tall?: boolean }) {
+  // only while writing. the live site never shows an unfinished hole.
+  if (!import.meta.env.DEV) return null;
   return (
     <div
       className={`grid w-full place-items-center border-2 border-dashed border-o-dark/60 bg-o-pale/40 p-6 text-center ${
