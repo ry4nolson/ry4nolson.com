@@ -48,6 +48,13 @@
       prose-hr:border-ink/15
       prose-li:marker:text-o;
   }
+  /* long inline paths and env vars wrap instead of pushing the page sideways */
+  .prose-site :not(pre) > code {
+    overflow-wrap: anywhere;
+  }
+  .prose-site pre {
+    @apply overflow-x-auto;
+  }
   .prose-site pre code {
     @apply bg-transparent p-0 text-cream;
   }

@@ -68,7 +68,7 @@ export default function PostPage() {
         </>
       )}
 
-      <div className={`${interactive ? "mt-4" : "mt-12"} grid gap-10 ${legacy ? "lg:grid-cols-[340px_1fr]" : ""}`}>
+      <div className={`${interactive ? "mt-4" : "mt-12"} grid grid-cols-[minmax(0,1fr)] gap-10 ${legacy ? "lg:grid-cols-[340px_minmax(0,1fr)]" : ""}`}>
         {legacy && (
           <aside className="h-fit bg-o p-7 lg:sticky lg:top-6">
             <p className="kicker text-ink/70">the recipe</p>
@@ -100,7 +100,7 @@ export default function PostPage() {
             )}
           </aside>
         )}
-        <div className={`prose-site ${narrow ? "max-w-none" : "max-w-3xl"}`} dangerouslySetInnerHTML={{ __html: post.html }} />
+        <div className={`prose-site min-w-0 ${narrow ? "max-w-none" : "max-w-3xl"}`} dangerouslySetInnerHTML={{ __html: post.html }} />
       </div>
 
       <footer className="mt-16 flex flex-wrap gap-3 border-t border-ink/15 pt-8">
