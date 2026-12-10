@@ -52,6 +52,12 @@ export const projects: Project[] = [
       { label: "getclumsy.app", href: "https://getclumsy.app" },
       { label: "GitHub", href: "https://github.com/ry4nolson/clumsy" },
     ],
+    screenshots: [
+      { src: "/screenshots/clumsy/reading-light.webp", alt: "Reading a long PDF with page thumbnails" },
+      { src: "/screenshots/clumsy/compare-light.webp", alt: "Comparing two PDF versions word by word" },
+      { src: "/screenshots/clumsy/markdown-light.webp", alt: "Markdown with tables, task lists, and code" },
+      { src: "/screenshots/clumsy/sign-light.webp", alt: "Signing a PDF" },
+    ],
   },
   {
     slug: "knurlink",
@@ -75,6 +81,12 @@ export const projects: Project[] = [
       { label: "Website", href: "https://knurlink.ry4n.io/" },
       { label: "GitHub", href: "https://github.com/ry4nolson/knurlink" },
     ],
+    screenshots: [
+      { src: "/screenshots/knurlink/picker.webp", alt: "The browser picker that pops up at your cursor" },
+      { src: "/screenshots/knurlink/rules.webp", alt: "Domain, path, and app rules" },
+      { src: "/screenshots/knurlink/private.webp", alt: "Hold shift for a private window" },
+      { src: "/screenshots/knurlink/extras.webp", alt: "Rule tester, launch at login, update check" },
+    ],
   },
   {
     slug: "guitloft",
@@ -95,6 +107,12 @@ export const projects: Project[] = [
     status: "active",
     sticker: "wip",
     links: [{ label: "GitHub", href: "https://github.com/ry4nolson/guitar-generator" }],
+    screenshots: [
+      { src: "/screenshots/guitloft/top.webp", alt: "A T-style body with its edit points" },
+      { src: "/screenshots/guitloft/menu.webp", alt: "Picking a body template" },
+      { src: "/screenshots/guitloft/lp.webp", alt: "An LP-style body with a tune-o-matic bridge" },
+      { src: "/screenshots/guitloft/offset.webp", alt: "An offset V with a pointy headstock" },
+    ],
   },
   {
     slug: "the-annex",
