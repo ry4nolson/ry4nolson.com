@@ -23,15 +23,36 @@ each folder gets its own login, so each one is signed into a different account. 
 
 ## how it broke
 
-the first problem was the terminal. my CLI sessions were getting logged into my personal account. `claude` wasn't seeing `CLAUDE_CONFIG_DIR`, so it fell back to `~/.claude`, and every work session i ran in the terminal was going into the personal folder.
+### round one: the export
 
-so i tried to fix it. the first attempt pointed things at `~/.claude-work`, but it did it somewhere the desktop app could see too. the desktop app reads your login shell's environment when it launches. if `CLAUDE_CONFIG_DIR` gets exported anywhere a login shell picks up (`~/.zshenv`, `~/.zprofile`), the app inherits it and quietly switches profiles. so now the app was on the work profile, writing my personal session transcripts into `~/.claude-work`. for about a week.
+the first version of the work profile was one line in `~/.zshrc`:
 
-then i restarted the app. it was back on `~/.claude` where it belonged, went looking for my personal transcripts, and they weren't there. every personal session came up with "couldn't find this session's messages." there was a helpful button that said "import CLI sessions." i clicked it.
+```zsh
+export CLAUDE_CONFIG_DIR="$HOME/.claude-work"
+```
 
-remember all those work sessions the terminal had been writing into `~/.claude`? the app found them. it imported every one. dozens of work sessions, sitting in my personal app.
+terminal sessions went to work, like i wanted. so did the desktop app. it pulls your shell environment when it starts its sessions, so it picked up the export and started looking in `~/.claude-work`. every desktop session i had came up with "session not found on disk." my history was still sitting in `~/.claude`, untouched. the app was just looking in the wrong folder.
 
-so, three problems by then. the terminal had been on the wrong account, my personal sessions were broken, and my work sessions were now somewhere they had no business being. the first rule i wrote down after that: never export `CLAUDE_CONFIG_DIR` globally.
+i worked through that one in a chat with claude. it found the export on line 185 and swapped it for aliases:
+
+```zsh
+alias claude='CLAUDE_CONFIG_DIR=$HOME/.claude-work command claude'
+alias claude-personal='command claude'
+```
+
+aliases never become environment variables, so the app can't inherit them. quit the app, reopened it, sessions were back. fixed.
+
+mostly. the same chat pointed out the hole: an alias only exists in an interactive zsh. anything that starts `claude` on its own (a script, an IDE extension) skips it and lands on `~/.claude`, the personal profile. nothing warns you.
+
+### round two: the hole
+
+that's how my CLI sessions ended up logged into my personal account. work sessions were getting written into `~/.claude`, right next to my personal ones.
+
+i had another session working on that. somewhere in there the desktop app ended up back on the work profile for about a week, writing my personal transcripts into `~/.claude-work`. then i restarted the app. it was back on `~/.claude` where it belonged, went looking for those transcripts, and they weren't there. every personal session came up with "couldn't find this session's messages." there was a helpful button that said "import CLI sessions." i clicked it.
+
+remember all those work sessions sitting in `~/.claude`? the app found them. it imported every one. dozens of work sessions, sitting in my personal app.
+
+three problems by then. the terminal had been on the wrong account, my personal sessions were broken, and my work sessions were somewhere they had no business being. the first rule i wrote down after that: never export `CLAUDE_CONFIG_DIR` globally. the second: don't rely on an alias to cover every way `claude` gets started.
 
 ## the cleanup
 
@@ -47,9 +68,9 @@ before deleting the backup later, i diffed it against the work folder one more t
 
 ## routing every surface to the right account
 
-there are four places `claude` can start on my machine. each one needed a clear answer.
+there are four places `claude` can start on my machine. the alias only covered one of them. each one needed its own answer.
 
-**the terminal.** a shell function in `~/.zshrc`, not an export:
+**the terminal.** a shell function in `~/.zshrc`, not an export and not a plain alias:
 
 ```zsh
 claude() {
@@ -66,7 +87,7 @@ the variable only exists for that one command. nothing leaks into the rest of th
 
 **the desktop app's terminal panel.** the app has a built-in terminal, and it runs your normal `.zshrc`. without the bundle id check above, typing `claude` in there would start a work session inside the personal app. the app sets `__CFBundleIdentifier=com.anthropic.claudefordesktop` for its child processes, so the function sends it to personal. just opening the panel doesn't do anything either way. it's only an issue if you run `claude` in it.
 
-**VS Code.** two settings, because the extension and the integrated terminal are separate:
+**VS Code.** this is the kind of hole the alias left. the extension doesn't go through your `.zshrc`, so it needs the variable handed to it directly. two settings, because the extension and the integrated terminal are separate:
 
 ```json
 "claudeCode.environmentVariables": [
