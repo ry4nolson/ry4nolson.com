@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { factValue, fillTokens, minutesRange, scaleIngredient, type Recipe } from "~/lib/recipe";
+import { doughShrink, factValue, fillTokens, minutesRange, ovenHeat, scaleIngredient, type Recipe } from "~/lib/recipe";
 
 /* everything the cook touches, saved per recipe so a locked phone doesn't wipe it */
 interface CookState {
@@ -189,6 +189,24 @@ function useWakeLock() {
   return { supported, on, flip };
 }
 
+/** a marked hole where a photo goes, dev only */
+export function PhotoTodo({ text, tall }: { text: string; tall?: boolean }) {
+  // only while writing. the live site never shows an unfinished hole.
+  if (!import.meta.env.DEV) return null;
+  return (
+    <div
+      className={`grid w-full place-items-center border-2 border-dashed border-o-dark/60 bg-o-pale/40 p-6 text-center ${
+        tall ? "aspect-[21/9]" : "aspect-[16/9] max-w-xl"
+      }`}
+    >
+      <p className="font-mono text-sm">
+        <span className="kicker text-o-dark">photo todo</span>
+        <span className="mt-1 block text-ink/70">{text}</span>
+      </p>
+    </div>
+  );
+}
+
 /* ---------- the card ---------- */
 
 export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
@@ -202,9 +220,16 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
   const sizeIdx = state.size < 0 ? recipe.defaultSize : Math.min(state.size, recipe.sizes.length - 1);
   const ovenIdx = Math.min(state.oven, Math.max(0, recipe.ovens.length - 1));
   const size = recipe.sizes[sizeIdx];
+  const skipKey = state.skip.join(",");
+  const skipped = useMemo(
+    () => new Set(state.skip.map((i) => recipe.ingredients[i]?.item).filter(Boolean) as string[]),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [recipe.ingredients, skipKey]
+  );
+  const shrink = useMemo(() => doughShrink(recipe, skipped), [recipe, skipped]);
   const amounts = useMemo(
-    () => recipe.ingredients.map((ing) => scaleIngredient(ing, recipe, qty, sizeIdx)),
-    [recipe, qty, sizeIdx]
+    () => recipe.ingredients.map((ing) => scaleIngredient(ing, recipe, qty, sizeIdx, skipped)),
+    [recipe, qty, sizeIdx, skipped]
   );
   const oven = recipe.ovens[ovenIdx];
   const hasVolume = amounts.some((a) => a.volume);
@@ -218,7 +243,7 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
     });
     return out;
   }, [recipe.ingredients]);
-  const fill = (text: string) => fillTokens(text, recipe, qty, sizeIdx, ovenIdx);
+  const fill = (text: string) => fillTokens(text, recipe, qty, sizeIdx, ovenIdx, shrink);
 
   /* timers tick off wall clock time, so a backgrounded tab catches up */
   const [now, setNow] = useState(() => Date.now());
@@ -281,7 +306,8 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
   const current = recipe.steps.findIndex((_, i) => !state.done.includes(i));
   const weighed = parseFloat(state.weighed);
   const pieces = qty;
-  const total = size ? Math.round(size.each * qty) : 0;
+  const each = size ? Math.round(size.each * shrink) : 0;
+  const total = size ? Math.round(size.each * shrink * qty) : 0;
   const gear = recipe.gear.filter((g) => !g.sizes || g.sizes.includes(sizeIdx));
 
   const reset = () =>
@@ -465,7 +491,7 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
             <div className="mt-6 bg-ink p-5 text-cream">
               <p className="kicker text-o">the split</p>
               <p className="mt-2 font-mono text-sm text-cream/70">
-                about {total} g of dough, {pieces} {pieces === 1 ? recipe.noun[0] : recipe.noun[1]} of about {size.each} g
+                about {total} g of dough, {pieces} {pieces === 1 ? recipe.noun[0] : recipe.noun[1]} of about {each} g
               </p>
               {pieces > 1 && (
                 <label className="mt-4 block">
@@ -494,12 +520,13 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
             <div className="mt-6 border-t-4 border-o pt-4">
               <p className="kicker text-o-dark">bake</p>
               <p className="mt-2 text-2xl font-extrabold tracking-tight">
-                {oven.temp}, {oven.time[sizeIdx]}
+                {ovenHeat(oven)}, {oven.time[sizeIdx]}
               </p>
               <p className="font-mono text-sm text-ink/60">
                 {oven.label.toLowerCase()}
                 {oven.rack && `, ${oven.rack}`}
               </p>
+              {oven.note && <p className="mt-1 font-mono text-sm font-bold">{oven.note}</p>}
             </div>
           )}
 
@@ -571,12 +598,21 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
                           <p className="mt-1 leading-7 text-ink/85">{fill(step.done)}</p>
                         </div>
                       )}
+                      {step.photo && (
+                        <div className="md:col-span-full">
+                          {step.photo.src ? (
+                            <img src={step.photo.src} alt={step.photo.alt ?? ""} className="w-full max-w-xl" loading="lazy" />
+                          ) : (
+                            <PhotoTodo text={step.photo.todo ?? ""} />
+                          )}
+                        </div>
+                      )}
                       {step.facts && step.facts.length > 0 && (
                         <dl className="flex flex-wrap gap-2 md:col-span-full">
                           {step.facts.map((f) => (
                             <div key={f.label} className="flex items-baseline gap-2 bg-cream px-3 py-1.5 ring-1 ring-inset ring-ink/15">
                               <dt className="font-mono text-xs text-ink/60">{f.label}</dt>
-                              <dd className="font-mono text-sm font-bold">{factValue(f, recipe, qty, sizeIdx, ovenIdx)}</dd>
+                              <dd className="font-mono text-sm font-bold">{factValue(f, recipe, qty, sizeIdx, ovenIdx, shrink)}</dd>
                             </div>
                           ))}
                         </dl>

@@ -20,6 +20,8 @@ export interface PostMeta {
   tags: string[];
   type: PostType;
   image?: string;
+  /** "image: TODO: ..." in frontmatter, shown as a marked placeholder until the photo exists */
+  imageTodo?: string;
   featured: boolean;
   draft: boolean;
   readingMinutes: number;
@@ -29,6 +31,9 @@ export interface Post extends PostMeta {
   html: string;
   recipe?: Recipe;
 }
+
+const isTodo = (v: unknown): v is string => typeof v === "string" && /^TODO\b/i.test(v.trim());
+const todoText = (v: string) => v.trim().replace(/^TODO:?\s*/i, "");
 
 function toDateString(value: unknown): string {
   if (value instanceof Date) return value.toISOString().slice(0, 10);
@@ -56,7 +61,8 @@ const allPosts: Post[] = Object.entries(files)
       description: (data.description as string | undefined) ?? firstParagraph(content),
       tags: tags.length ? tags : type === "recipe" ? ["kitchen"] : [],
       type,
-      image: data.image as string | undefined,
+      image: isTodo(data.image) ? undefined : (data.image as string | undefined),
+      imageTodo: isTodo(data.image) ? todoText(data.image) : undefined,
       featured: data.featured === true,
       draft: data.draft === true,
       readingMinutes: Math.max(1, Math.round(words / 230)),

@@ -25,6 +25,7 @@ ingredients:
     density: 2.5
   - item: Water
     ml: 128
+    ifSkipped: { Potato flakes: 83 }
   - item: Beaten egg
     tsp: 6.75
     note: Beat one whole egg, about 3 tbsp (two for a big batch). This much goes in the dough, the rest is your egg wash.
@@ -45,7 +46,7 @@ ingredients:
     optional: true
     g: 11
     density: 1.2
-    note: Plain instant flakes. Softer bun, stays fresh longer. Skipping them? They soak up a lot of water, so hold some back and add it in step 4 until it feels right.
+    note: Plain instant flakes. Softer bun, stays fresh longer. The water includes what they soak up, so skipping them cuts the water too.
 ovens:
   - label: Oven
     temp: 375F
@@ -59,13 +60,13 @@ steps:
   - title: Pans and egg
     do: Grease the pans with soft butter, bottoms and all the way up the walls. Not oil spray, it slides off steel walls and the buns stick. Beat one egg.
   - title: Dry
-    do: In a mixing bowl, stir together the flour, potato flakes, sugar, yeast and salt. The yeast goes in the flour, not the water. The flour protects it from the heat.
+    do: In a mixing bowl, stir together the flour, potato flakes, sugar, yeast and salt. The yeast goes in with the flour, not the water. The flour protects it from the heat.
   - title: Warm the wet
     do: Microwave the water and butter in 10 second bursts until the butter melts. Stir in your batch's egg.
     done: It reads about 120F, anywhere from 110 to 130. Over 130, let it cool.
   - title: Mix and rest
-    do: Pour it into the flour and stir until there's no dry flour left. Then cover and rest.
-    done: No dry flour, soft and a little sticky. Still dry and shaggy? Add water 1 tsp at a time now.
+    do: Pour it into the flour and stir until there's no dry flour left. Still dry and shaggy? Add water 1 tsp at a time now, until it's soft and a little sticky. Then cover and rest 10 minutes.
+    done: No dry flour left, soft and a little sticky.
     timer:
       label: rest
       minutes: 10

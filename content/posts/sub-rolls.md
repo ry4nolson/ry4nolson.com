@@ -28,6 +28,7 @@ ingredients:
     note: Spoon and level if you're using cups.
   - item: Water
     ml: 230
+    cups: scant 1 cup
   - item: Instant yeast
     g: 7
     density: 3.2
@@ -44,10 +45,12 @@ ingredients:
 ovens:
   - label: Full oven
     temp: 375F
-    rack: middle rack, dark pan 350F
+    rack: middle rack
+    note: Dark pan? 350F.
     time: 18-24 min
   - label: Toaster oven
-    temp: 340F convection
+    temp: 340F
+    mode: convection
     rack: lowest rack
     time: 18-24 min
 steps:
@@ -90,10 +93,10 @@ steps:
       minutes: 35
       hint: usually 40-60 min
   - title: Preheat
-    do: TAKE THE ROLLS OUT OF THE OVEN. Then preheat to {temp}. The rolls wait on the counter.
+    do: TAKE THE ROLLS OUT OF THE OVEN. Then preheat to {temp}. {note} The rolls wait on the counter.
     done: The oven is at temperature.
   - title: Bake
-    do: Brush the tops with water. Optional, one cut down the length, 1/4" deep, serrated knife. Not sure? Skip it. Bake in the mold, mold in the sheet pan, {rack}, {bake}.
+    do: Brush the tops with water. Optional, one cut down the length, 1/4" deep, serrated knife. Not sure? Skip it. Bake in the mold, mold in the sheet pan. {heat}, {bake}, {rack}. {note}
     done: The center of a roll reads 190F. Go by the thermometer, not the color. Top brown but sides pale? Lift the rolls out of the mold onto the pan, 3 more minutes.
     timer: bake
   - title: Cool
@@ -105,6 +108,8 @@ steps:
 ---
 
 **What changed from v1.** Sized for the mold's 8 x 2 3/8" channels. Each roll is 160 g, up from 140, and the channel holds the width, so they bake up taller and narrower. Yeast is one whole packet. v1 got a full packet by accident and came out right.
+
+v2 hasn't been baked yet. the 160 g size and the rise cue are worked out from the channel size. i'll update after the first bake.
 
 **3 channel French mold.** Same batch, 3 pieces of about 213 g, for 12" rolls. Not tested. Measure a channel when it shows up.
 
