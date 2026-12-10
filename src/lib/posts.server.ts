@@ -1,4 +1,5 @@
 import { parseMarkdownFile, renderMarkdown, slugFromPath } from "./markdown.server";
+import { parseRecipe, type Recipe } from "./recipe";
 
 // every .md in content/posts except README.md and files starting with "_"
 const files = import.meta.glob(
@@ -8,11 +9,7 @@ const files = import.meta.glob(
 
 export type PostType = "post" | "recipe" | "log";
 
-export interface Recipe {
-  yield?: string;
-  time?: string;
-  ingredients: string[];
-}
+export type { Recipe };
 
 export interface PostMeta {
   slug: string;
@@ -73,14 +70,7 @@ const allPosts: Post[] = Object.entries(files)
       draft: data.draft === true,
       readingMinutes: Math.max(1, Math.round(words / 230)),
       html: renderMarkdown(content),
-      recipe:
-        type === "recipe"
-          ? {
-              yield: data.yield as string | undefined,
-              time: data.time as string | undefined,
-              ingredients: toStringList(data.ingredients),
-            }
-          : undefined,
+      recipe: type === "recipe" ? parseRecipe(data) : undefined,
     };
   })
   .sort((a, b) => (a.date < b.date ? 1 : a.date > b.date ? -1 : 0));
