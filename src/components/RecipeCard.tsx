@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { factValue, fillTokens, minutesRange, scaleIngredient, type Recipe } from "~/lib/recipe";
+import { factValue, fillTokens, minutesRange, ovenHeat, scaleIngredient, type Recipe } from "~/lib/recipe";
 
 /* everything the cook touches, saved per recipe so a locked phone doesn't wipe it */
 interface CookState {
@@ -494,12 +494,13 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
             <div className="mt-6 border-t-4 border-o pt-4">
               <p className="kicker text-o-dark">bake</p>
               <p className="mt-2 text-2xl font-extrabold tracking-tight">
-                {oven.temp}, {oven.time[sizeIdx]}
+                {ovenHeat(oven)}, {oven.time[sizeIdx]}
               </p>
               <p className="font-mono text-sm text-ink/60">
                 {oven.label.toLowerCase()}
                 {oven.rack && `, ${oven.rack}`}
               </p>
+              {oven.note && <p className="mt-1 font-mono text-sm font-bold">{oven.note}</p>}
             </div>
           )}
 

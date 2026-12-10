@@ -26,6 +26,8 @@ export interface RecipeIngredient {
   density?: number;
   /** grams in a packet, so 7 g reads "1 packet" */
   packet?: number;
+  /** hand-written cups text that wins over the worked-out one */
+  cups?: string;
   note?: string;
   group?: string;
   optional?: boolean;
@@ -33,8 +35,13 @@ export interface RecipeIngredient {
 
 export interface RecipeOven {
   label: string;
+  /** the number you set the dial to, used for preheat and bake */
   temp: string;
+  /** "convection", shown after the temp on the bake line */
+  mode?: string;
   rack?: string;
+  /** a side note, like "Dark pan? 350F." */
+  note?: string;
   /** one per size, like "15-19 min" */
   time: string[];
 }
@@ -152,6 +159,7 @@ export function parseRecipe(data: Raw): Recipe {
       perPiece: Array.isArray(i.perPiece) ? perSize(i.perPiece, n).map((x) => parseFloat(x)) : undefined,
       density: num(i.density),
       packet: num(i.packet),
+      cups: str(i.cups),
       note: str(i.note),
       group: str(i.group),
       optional: i.optional === true,
@@ -161,7 +169,9 @@ export function parseRecipe(data: Raw): Recipe {
   const ovens: RecipeOven[] = list(data.ovens).map((o) => ({
     label: str(o.label) ?? "oven",
     temp: str(o.temp) ?? "",
+    mode: str(o.mode),
     rack: str(o.rack),
+    note: str(o.note),
     time: perSize(o.time, n),
   }));
 
@@ -288,6 +298,11 @@ export function formatGrams(g: number): string {
   return `${Math.round(g)} g`;
 }
 
+/** "340F convection", or just "375F" */
+export function ovenHeat(o: RecipeOven): string {
+  return o.mode ? `${o.temp} ${o.mode}` : o.temp;
+}
+
 /** what one ingredient comes to for a quantity and size */
 export function scaleIngredient(ing: RecipeIngredient, recipe: Recipe, qty: number, size: number) {
   const each = recipe.sizes[size]?.each ?? 0;
@@ -297,7 +312,7 @@ export function scaleIngredient(ing: RecipeIngredient, recipe: Recipe, qty: numb
   }
   if (ing.ml !== undefined) {
     const ml = ing.ml * factor;
-    return { weight: `${Math.round(ml)} mL`, volume: formatVolume(ml * TSP_PER_ML) };
+    return { weight: `${Math.round(ml)} mL`, volume: cupsText(ing, factor) ?? formatVolume(ml * TSP_PER_ML) };
   }
   if (ing.tsp !== undefined) return { weight: "", volume: formatVolume(ing.tsp * factor) };
   if (ing.g !== undefined) {
@@ -309,9 +324,14 @@ export function scaleIngredient(ing: RecipeIngredient, recipe: Recipe, qty: numb
         weight = `${weight}, ${packets} ${packets === 1 ? "packet" : "packets"}`;
       }
     }
-    return { weight, volume: ing.density ? formatVolume(g / ing.density) : "" };
+    return { weight, volume: cupsText(ing, factor) ?? (ing.density ? formatVolume(g / ing.density) : "") };
   }
   return { weight: "", volume: "" };
+}
+
+/** the hand-written cups only hold for the batch they were written for */
+function cupsText(ing: RecipeIngredient, factor: number): string | undefined {
+  return ing.cups && Math.abs(factor - 1) < 0.005 ? ing.cups : undefined;
 }
 
 /** "15-19 min" -> [15, 19], "18 min" -> [18, 18] */
@@ -334,10 +354,16 @@ export function fillTokens(text: string, recipe: Recipe, qty: number, size: numb
     total: s ? `${Math.round(s.each * qty)} g` : undefined,
     oven: o?.label.toLowerCase(),
     temp: o?.temp,
+    mode: o?.mode ?? "",
+    heat: o ? ovenHeat(o) : undefined,
+    note: o?.note ?? "",
     bake: o?.time[size],
     rack: o?.rack,
   };
-  return text.replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole);
+  return text
+    .replace(/\{(\w+)\}/g, (whole, key: string) => values[key] ?? whole)
+    .replace(/ {2,}/g, " ")
+    .trim();
 }
 
 export function factValue(f: RecipeFact, recipe: Recipe, qty: number, size: number, oven: number): string {
