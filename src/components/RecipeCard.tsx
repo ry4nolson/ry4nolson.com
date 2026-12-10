@@ -189,6 +189,22 @@ function useWakeLock() {
   return { supported, on, flip };
 }
 
+/** a marked hole where a photo goes, so a missing one is obvious and nothing breaks */
+export function PhotoTodo({ text, tall }: { text: string; tall?: boolean }) {
+  return (
+    <div
+      className={`grid w-full place-items-center border-2 border-dashed border-o-dark/60 bg-o-pale/40 p-6 text-center ${
+        tall ? "aspect-[21/9]" : "aspect-[16/9] max-w-xl"
+      }`}
+    >
+      <p className="font-mono text-sm">
+        <span className="kicker text-o-dark">photo todo</span>
+        <span className="mt-1 block text-ink/70">{text}</span>
+      </p>
+    </div>
+  );
+}
+
 /* ---------- the card ---------- */
 
 export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
@@ -578,6 +594,15 @@ export function RecipeCard({ slug, recipe }: { slug: string; recipe: Recipe }) {
                         <div className="border-l-4 border-o pl-4">
                           <p className="kicker text-ink/50">move on when</p>
                           <p className="mt-1 leading-7 text-ink/85">{fill(step.done)}</p>
+                        </div>
+                      )}
+                      {step.photo && (
+                        <div className="md:col-span-full">
+                          {step.photo.src ? (
+                            <img src={step.photo.src} alt={step.photo.alt ?? ""} className="w-full max-w-xl" loading="lazy" />
+                          ) : (
+                            <PhotoTodo text={step.photo.todo ?? ""} />
+                          )}
                         </div>
                       )}
                       {step.facts && step.facts.length > 0 && (

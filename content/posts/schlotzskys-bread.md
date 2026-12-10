@@ -6,6 +6,7 @@ tags: [kitchen]
 version: "3"
 time: about 2 1/2 hr
 description: A batter bread. One rise. Grams first, the scale is the number to trust.
+image: "TODO: the sandwich cross-section"
 noun: bun
 quantity: { min: 1, max: 6, default: 3 }
 sizes:
@@ -89,7 +90,7 @@ steps:
       minutes: 3
       hint: 3-5 min
   - title: Check it
-    do: Firm lump, or pulls clean off the bowl? Too dry, add water 1 tbsp at a time. Pours like pancake batter? Too wet. Not sure? Weigh it.
+    do: "Check the consistency. Too dry, sits in a firm lump or pulls clean off the bowl: add water 1 tbsp at a time. Too wet, pours like pancake batter: stir in flour 1 tbsp at a time until it drops off the spoon in slow blobs. Not sure? Weigh it, about {total}."
     facts:
       - label: batter in the bowl
         value: about {total}
@@ -102,16 +103,18 @@ steps:
       label: rise
       minutes: 65
       hint: anywhere from 45 to 75 min
+    photo: "TODO: the risen batter in the pans"
   - title: Bake
     do: "{oven} at {temp}, {rack}, {bake}. All together. Turn the pans halfway."
     done: Golden, and 190 to 200F inside.
     timer: bake
   - title: Release and cool
-    do: At 5 minutes out, run a butter knife around the edges while the pans are hot. Tip the buns onto a rack. Slice when barely warm.
-    done: 30 to 60 minutes on the rack. Large needs the hour.
+    do: About 5 minutes out of the oven, run a butter knife around the edges while the pans are still hot. The edges set like glue as the pan cools. Turn the buns onto a rack and cool 30 to 60 minutes before slicing, about an hour for 6".
+    done: Barely warm. Then slice.
     timer:
       label: knife out at
       minutes: 5
+    photo: "TODO: the cut crumb"
 ---
 
 ## If it goes wrong

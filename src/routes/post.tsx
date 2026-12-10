@@ -2,7 +2,7 @@ import { seo, ogKey } from "~/lib/seo";
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/post";
 import { formatDate } from "~/components/PostList";
-import { RecipeCard } from "~/components/RecipeCard";
+import { PhotoTodo, RecipeCard } from "~/components/RecipeCard";
 import { getPost } from "~/lib/posts.server";
 import { tagInfo } from "~/lib/tags";
 
@@ -52,6 +52,11 @@ export default function PostPage() {
       </h1>
 
       {post.image && <img src={post.image} alt="" className="mt-10 max-h-[560px] w-full object-cover" />}
+      {!post.image && post.imageTodo && (
+        <div className="mt-10">
+          <PhotoTodo text={post.imageTodo} tall />
+        </div>
+      )}
 
       {interactive && post.recipe && (
         <>

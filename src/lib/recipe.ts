@@ -72,6 +72,8 @@ export interface RecipeStep {
   done?: string;
   timer?: RecipeTimer;
   facts?: RecipeFact[];
+  /** a photo under the step. "TODO: what it shows" renders a marked placeholder. */
+  photo?: { src?: string; todo?: string; alt?: string };
 }
 
 export interface RecipeGear {
@@ -132,6 +134,15 @@ function parseTimer(v: unknown): RecipeTimer | undefined {
     return { label: str(t.label) ?? "timer", minutes, hint: str(t.hint) };
   }
   return undefined;
+}
+
+function parsePhoto(v: unknown): RecipeStep["photo"] {
+  const raw = typeof v === "string" ? { src: v } : v && typeof v === "object" ? (v as Raw) : null;
+  if (!raw) return undefined;
+  const src = str(raw.src);
+  if (!src) return undefined;
+  const alt = str(raw.alt);
+  return /^TODO\b/i.test(src) ? { todo: src.replace(/^TODO:?\s*/i, ""), alt } : { src, alt };
 }
 
 const list = (v: unknown): Raw[] => (Array.isArray(v) ? (v as Raw[]) : []);
@@ -199,6 +210,7 @@ export function parseRecipe(data: Raw): Recipe {
       done: str(st.done),
       timer: parseTimer(st.timer),
       facts: facts.length ? facts : undefined,
+      photo: parsePhoto(st.photo),
     };
   });
 
