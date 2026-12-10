@@ -1,4 +1,4 @@
-import { absoluteUrl } from "~/lib/site";
+import { seo, ogKey } from "~/lib/seo";
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/post";
 import { formatDate } from "~/components/PostList";
@@ -15,14 +15,15 @@ export function loader({ params }: Route.LoaderArgs) {
 export function meta({ loaderData }: Route.MetaArgs) {
   if (!loaderData) return [{ title: "Not found · Ryan Olson" }];
   const { post } = loaderData;
-  return [
-    { title: `${post.title} · Ryan Olson` },
-    { name: "description", content: post.description },
-    { property: "og:title", content: post.title },
-    { property: "og:description", content: post.description },
-    { property: "og:type", content: "article" },
-    ...(post.image ? [{ property: "og:image", content: post.image.startsWith("http") ? post.image : absoluteUrl(post.image) }] : []),
-  ];
+  const tags = seo({
+    title: `${post.title} · Ryan Olson`,
+    cardTitle: post.title,
+    description: post.description,
+    image: ogKey.post(post.slug),
+    imageUrl: post.image,
+    type: "article",
+  });
+  return [...tags, { property: "article:published_time", content: post.date }];
 }
 
 export default function PostPage() {

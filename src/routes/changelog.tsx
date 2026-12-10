@@ -1,3 +1,4 @@
+import { seo, ogKey } from "~/lib/seo";
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/changelog";
 import { loadChangelog } from "~/lib/changelogs.server";
@@ -11,7 +12,13 @@ export function loader({ params }: Route.LoaderArgs) {
 }
 
 export function meta({ loaderData }: Route.MetaArgs) {
-  return [{ title: `${loaderData?.title ?? "Changelog"} · Ryan Olson` }];
+  if (!loaderData) return [{ title: "Changelog · Ryan Olson" }];
+  return seo({
+    title: `${loaderData.title ?? "Changelog"} · Ryan Olson`,
+    cardTitle: `${loaderData.projectTitle} changelog`,
+    description: `What changed in ${loaderData.projectTitle}, release by release.`,
+    image: ogKey.project(loaderData.slug),
+  });
 }
 
 export default function ChangelogPage() {

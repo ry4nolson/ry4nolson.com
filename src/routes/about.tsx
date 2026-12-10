@@ -1,11 +1,14 @@
+import { seo, ogKey } from "~/lib/seo";
 import { Link } from "react-router";
 import { tagLinks } from "~/components/nav";
 
 export function meta() {
-  return [
-    { title: "About · Ryan Olson" },
-    { name: "description", content: "Who I am, what I make, and how to say hi." },
-  ];
+  return seo({
+    title: "About · Ryan Olson",
+    cardTitle: "About Ryan Olson",
+    description: "Guitars, cooking, goldfish, 3D printing, lasers, records, and software since 2010. Who I am and how to say hi.",
+    image: ogKey.about,
+  });
 }
 
 const facts = [
