@@ -28,6 +28,8 @@ export interface RecipeIngredient {
   packet?: number;
   /** hand-written cups text that wins over the worked-out one */
   cups?: string;
+  /** a different base amount when an optional ingredient is skipped, keyed by its item name */
+  ifSkipped?: Record<string, number>;
   note?: string;
   group?: string;
   optional?: boolean;
@@ -160,6 +162,12 @@ export function parseRecipe(data: Raw): Recipe {
       density: num(i.density),
       packet: num(i.packet),
       cups: str(i.cups),
+      ifSkipped:
+        i.ifSkipped && typeof i.ifSkipped === "object"
+          ? Object.fromEntries(
+              Object.entries(i.ifSkipped as Raw).flatMap(([k, v]) => (num(v) === undefined ? [] : [[k, num(v)!]]))
+            )
+          : undefined,
       note: str(i.note),
       group: str(i.group),
       optional: i.optional === true,
@@ -303,20 +311,53 @@ export function ovenHeat(o: RecipeOven): string {
   return o.mode ? `${o.temp} ${o.mode}` : o.temp;
 }
 
+/** the base amount, swapped if an optional ingredient it depends on is skipped */
+function baseAmount(ing: RecipeIngredient, skipped: Set<string>): number | undefined {
+  const base = ing.g ?? ing.ml ?? ing.tsp;
+  if (!ing.ifSkipped) return base;
+  for (const [item, alt] of Object.entries(ing.ifSkipped)) if (skipped.has(item)) return alt;
+  return base;
+}
+
+/**
+ * how much the dough shrinks when optional ingredients are skipped:
+ * the skipped ones come out, and anything with an ifSkipped amount drops to it.
+ */
+export function doughShrink(recipe: Recipe, skipped: Set<string>): number {
+  if (!recipe.dough || !skipped.size) return 1;
+  let removed = 0;
+  for (const ing of recipe.ingredients) {
+    if (ing.tsp !== undefined || ing.perPiece) continue;
+    const base = ing.g ?? ing.ml ?? 0;
+    if (ing.optional && skipped.has(ing.item)) removed += base;
+    else removed += base - (baseAmount(ing, skipped) ?? base);
+  }
+  return (recipe.dough - removed) / recipe.dough;
+}
+
 /** what one ingredient comes to for a quantity and size */
-export function scaleIngredient(ing: RecipeIngredient, recipe: Recipe, qty: number, size: number) {
+export function scaleIngredient(
+  ing: RecipeIngredient,
+  recipe: Recipe,
+  qty: number,
+  size: number,
+  skipped: Set<string> = new Set()
+) {
   const each = recipe.sizes[size]?.each ?? 0;
   const factor = recipe.dough ? (qty * each) / recipe.dough : 1;
+  const base = baseAmount(ing, skipped);
+  const swapped = base !== (ing.g ?? ing.ml ?? ing.tsp);
   if (ing.perPiece) {
     return { weight: "", volume: formatVolume((ing.perPiece[size] ?? 0) * qty) };
   }
   if (ing.ml !== undefined) {
-    const ml = ing.ml * factor;
-    return { weight: `${Math.round(ml)} mL`, volume: cupsText(ing, factor) ?? formatVolume(ml * TSP_PER_ML) };
+    const ml = (base ?? 0) * factor;
+    const cups = swapped ? undefined : cupsText(ing, factor);
+    return { weight: `${Math.round(ml)} mL`, volume: cups ?? formatVolume(ml * TSP_PER_ML) };
   }
-  if (ing.tsp !== undefined) return { weight: "", volume: formatVolume(ing.tsp * factor) };
+  if (ing.tsp !== undefined) return { weight: "", volume: formatVolume((base ?? 0) * factor) };
   if (ing.g !== undefined) {
-    const g = ing.g * factor;
+    const g = (base ?? 0) * factor;
     let weight = formatGrams(g);
     if (ing.packet) {
       const packets = Math.round(g / ing.packet);
@@ -324,7 +365,8 @@ export function scaleIngredient(ing: RecipeIngredient, recipe: Recipe, qty: numb
         weight = `${weight}, ${packets} ${packets === 1 ? "packet" : "packets"}`;
       }
     }
-    return { weight, volume: cupsText(ing, factor) ?? (ing.density ? formatVolume(g / ing.density) : "") };
+    const cups = swapped ? undefined : cupsText(ing, factor);
+    return { weight, volume: cups ?? (ing.density ? formatVolume(g / ing.density) : "") };
   }
   return { weight: "", volume: "" };
 }
@@ -343,15 +385,15 @@ export function minutesRange(text: string): [number, number] | null {
 }
 
 /** swap {tokens} in step text for the picked quantity, size and oven */
-export function fillTokens(text: string, recipe: Recipe, qty: number, size: number, oven: number): string {
+export function fillTokens(text: string, recipe: Recipe, qty: number, size: number, oven: number, shrink = 1): string {
   const s = recipe.sizes[size];
   const o = recipe.ovens[oven];
   const values: Record<string, string | undefined> = {
     pieces: String(qty),
     noun: qty === 1 ? recipe.noun[0] : recipe.noun[1],
     size: s?.label,
-    each: s ? `${s.each} g` : undefined,
-    total: s ? `${Math.round(s.each * qty)} g` : undefined,
+    each: s ? `${Math.round(s.each * shrink)} g` : undefined,
+    total: s ? `${Math.round(s.each * shrink * qty)} g` : undefined,
     oven: o?.label.toLowerCase(),
     temp: o?.temp,
     mode: o?.mode ?? "",
@@ -366,11 +408,11 @@ export function fillTokens(text: string, recipe: Recipe, qty: number, size: numb
     .trim();
 }
 
-export function factValue(f: RecipeFact, recipe: Recipe, qty: number, size: number, oven: number): string {
+export function factValue(f: RecipeFact, recipe: Recipe, qty: number, size: number, oven: number, shrink = 1): string {
   if (f.perGram) {
-    const total = (recipe.sizes[size]?.each ?? 0) * qty;
+    const total = (recipe.sizes[size]?.each ?? 0) * shrink * qty;
     const r = f.round ?? 1;
     return `${Math.max(r, Math.round((f.perGram * total) / r) * r)}${f.unit ? ` ${f.unit}` : ""}`;
   }
-  return fillTokens(f.value ?? "", recipe, qty, size, oven);
+  return fillTokens(f.value ?? "", recipe, qty, size, oven, shrink);
 }
