@@ -6,7 +6,7 @@ Every markdown file in this folder is a post at `/blog/<filename>`. It also show
 ---
 title: The title
 date: 2026-12-09
-tags: [guitars]          # guitars, kitchen, pond, workshop, records, code
+tags: [guitars]          # guitars, kitchen, pond, printing, workshop, records, code
 type: post               # post, recipe, or log
 description: One line for tiles and link previews. Falls back to the first paragraph.
 image: /guitars/deco.jpg # optional, put images in public/
