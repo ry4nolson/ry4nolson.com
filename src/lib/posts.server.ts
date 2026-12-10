@@ -1,5 +1,6 @@
 import { parseMarkdownFile, renderMarkdown, slugFromPath } from "./markdown.server";
 import { parseRecipe, type Recipe } from "./recipe";
+import { firstParagraph } from "./text";
 
 // every .md in content/posts except README.md and files starting with "_"
 const files = import.meta.glob(
@@ -33,16 +34,6 @@ function toDateString(value: unknown): string {
   if (value instanceof Date) return value.toISOString().slice(0, 10);
   if (typeof value === "string") return value.slice(0, 10);
   return "1970-01-01";
-}
-
-function firstParagraph(markdown: string): string {
-  const para = markdown
-    .split(/\n\s*\n/)
-    .map((p) => p.trim())
-    .find((p) => p && !p.startsWith("#") && !p.startsWith("```") && !p.startsWith("!["));
-  if (!para) return "";
-  const plain = para.replace(/[*_`>#\[\]]/g, "").replace(/\((https?:[^)]+)\)/g, "");
-  return plain.length > 160 ? `${plain.slice(0, 157).trimEnd()}...` : plain;
 }
 
 function toStringList(value: unknown): string[] {

@@ -1,3 +1,4 @@
+import { seo, ogKey } from "~/lib/seo";
 import { useLoaderData } from "react-router";
 import { PostList } from "~/components/PostList";
 import { listPosts } from "~/lib/posts.server";
@@ -7,10 +8,12 @@ export function loader() {
 }
 
 export function meta() {
-  return [
-    { title: "Writing · Ryan Olson" },
-    { name: "description", content: "Build logs, recipes, pond updates, and notes on software. All of it, newest first." },
-  ];
+  return seo({
+    title: "Writing · Ryan Olson",
+    cardTitle: "Writing",
+    description: "Build logs, recipes, pond updates, and notes on software. All of it, newest first.",
+    image: ogKey.blog,
+  });
 }
 
 export default function Blog() {

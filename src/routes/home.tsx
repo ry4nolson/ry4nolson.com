@@ -1,3 +1,4 @@
+import { seo, ogKey } from "~/lib/seo";
 import { Fragment } from "react";
 import { Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/home";
@@ -15,14 +16,13 @@ export function loader({ request }: Route.LoaderArgs) {
 
 export function meta({ loaderData }: Route.MetaArgs) {
   const tag = loaderData?.tag;
-  return [
-    { title: tag ? `${tag} · Ryan Olson` : "Ryan Olson · ry4nolson" },
-    {
-      name: "description",
-      content:
-        "Ryan Olson builds guitars, cooks, keeps goldfish, prints things, lasers stuff, spins records, and writes software.",
-    },
-  ];
+  return seo({
+    title: tag ? `${tag} · Ryan Olson` : "Ryan Olson · ry4nolson",
+    cardTitle: tag ? `Ryan Olson: ${tag}` : "Ryan Olson",
+    description:
+      "Ryan Olson builds guitars, cooks, keeps goldfish, prints things, lasers stuff, spins records, and writes software.",
+    image: tag ? ogKey.tag(tag) : ogKey.home,
+  });
 }
 
 // the sentence. tagged chunks are filters.
