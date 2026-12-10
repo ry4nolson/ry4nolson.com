@@ -31,9 +31,11 @@ export default function PostPage() {
   const tag = post.tags[0];
   const interactive = !!post.recipe && post.recipe.steps.length > 0;
   const legacy = post.recipe && !interactive ? post.recipe : null;
+  // plain posts read in one centered column. recipes keep the wide layout for the card.
+  const narrow = !post.recipe;
 
   return (
-    <article className="mx-auto max-w-[1280px] px-5 pt-4 sm:px-10">
+    <article className={`mx-auto px-5 pt-4 sm:px-10 ${narrow ? "max-w-[860px]" : "max-w-[1280px]"}`}>
       <div className="flex flex-wrap items-center gap-3 font-mono text-xs text-ink/60">
         {tag && (
           <Link to={`/?t=${tag}`} className={`kicker rounded-sm px-1.5 py-0.5 ${tagInfo(tag).tile}`}>
@@ -46,7 +48,7 @@ export default function PostPage() {
         {post.draft && <span className="text-o-dark">· draft, only visible in dev</span>}
       </div>
 
-      <h1 className="wall mt-5 max-w-5xl text-6xl sm:text-[88px]">
+      <h1 className={`wall mt-5 text-6xl ${narrow ? "sm:text-[76px]" : "max-w-5xl sm:text-[88px]"}`}>
         {post.title}
         <span className="text-o">.</span>
       </h1>
@@ -98,7 +100,7 @@ export default function PostPage() {
             )}
           </aside>
         )}
-        <div className="prose-site max-w-3xl" dangerouslySetInnerHTML={{ __html: post.html }} />
+        <div className={`prose-site ${narrow ? "max-w-none" : "max-w-3xl"}`} dangerouslySetInnerHTML={{ __html: post.html }} />
       </div>
 
       <footer className="mt-16 flex flex-wrap gap-3 border-t border-ink/15 pt-8">
