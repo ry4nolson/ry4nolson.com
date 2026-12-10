@@ -1,3 +1,4 @@
+import { seo, ogKey } from "~/lib/seo";
 import { data, Link, useLoaderData } from "react-router";
 import type { Route } from "./+types/project";
 import { ScreenshotGallery } from "~/components/Lightbox";
@@ -13,7 +14,12 @@ export function loader({ params }: Route.LoaderArgs) {
 export function meta({ loaderData }: Route.MetaArgs) {
   const project = loaderData ? getProject(loaderData.slug) : undefined;
   if (!project) return [{ title: "Not found · Ryan Olson" }];
-  return [{ title: `${project.title} · Ryan Olson` }, { name: "description", content: project.tagline }];
+  return seo({
+    title: `${project.title} · Ryan Olson`,
+    cardTitle: project.title,
+    description: project.tagline,
+    image: ogKey.project(project.slug),
+  });
 }
 
 export default function ProjectPage() {

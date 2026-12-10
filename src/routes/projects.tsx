@@ -1,11 +1,14 @@
+import { seo, ogKey } from "~/lib/seo";
 import { Link } from "react-router";
 import { activeProjects, deprecatedProjects } from "~/lib/projects";
 
 export function meta() {
-  return [
-    { title: "Code · Ryan Olson" },
-    { name: "description", content: "Software I've built: Clumsy, knURLink, Guitloft, The Annex, and one I've retired." },
-  ];
+  return seo({
+    title: "Code · Ryan Olson",
+    cardTitle: "Code",
+    description: "Software I've built: Clumsy, knURLink, Guitloft, The Annex, and one I've retired.",
+    image: ogKey.projects,
+  });
 }
 
 export default function Projects() {
