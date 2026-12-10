@@ -21,10 +21,11 @@ const C = {
 };
 
 // same as the tiles in src/lib/tags.ts
-const TAG_CHIP: Record<string, { bg: string; fg: string }> = {
+const TAG_CHIP: Record<string, { bg: string; fg: string; border?: string }> = {
   guitars: { bg: C.ink, fg: C.cream },
   kitchen: { bg: C.o, fg: C.ink },
   pond: { bg: C.oPale, fg: C.ink },
+  printing: { bg: C.cream, fg: C.oDark, border: C.o },
   workshop: { bg: C.oLight, fg: C.ink },
   records: { bg: C.ink, fg: C.cream },
   code: { bg: C.oDark, fg: C.cream },
@@ -76,6 +77,7 @@ function frame(card: Card): Node {
             display: "flex",
             background: chip.bg,
             color: chip.fg,
+            ...(chip.border ? { border: `3px solid ${chip.border}` } : {}),
             fontFamily: "Space Mono",
             fontWeight: 700,
             fontSize: 22,
@@ -173,7 +175,7 @@ function frame(card: Card): Node {
 function homeSentence(active?: string): Node {
   const parts: [string, string?][] = [
     ["ryan builds"], ["guitars,", "guitars"], ["cooks stuff,", "kitchen"], ["keeps"], ["goldfish,", "pond"],
-    ["prints things,"], ["lasers stuff,", "workshop"], ["spins"], ["records", "records"], ["& writes"], ["software.", "code"],
+    ["prints things,", "printing"], ["lasers stuff,", "workshop"], ["spins"], ["records", "records"], ["& writes"], ["software.", "code"],
   ];
   const words: Node[] = [];
   for (const [text, tag] of parts) {
