@@ -6,7 +6,6 @@ tags: [kitchen]
 version: "3"
 time: about 2 1/2 hr
 description: A batter bread. One rise. Grams first, the scale is the number to trust.
-image: "TODO: the sandwich cross-section"
 noun: bun
 quantity: { min: 1, max: 6, default: 3 }
 sizes:
